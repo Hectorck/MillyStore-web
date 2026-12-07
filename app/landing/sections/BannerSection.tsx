@@ -6,6 +6,7 @@ import type {
   LandingFieldStyle,
   FieldPosition,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 export type BannerSectionProps = {
   title?: string;
@@ -17,6 +18,8 @@ export type BannerSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   fieldPositions?: Record<string, { desktop?: FieldPosition; mobile?: FieldPosition }>;
+  device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
 };
 
 export default function BannerSection({
@@ -29,7 +32,13 @@ export default function BannerSection({
   styles,
   fieldStyles,
   fieldPositions,
+  device,
+  theme: themeProp,
 }: BannerSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "1rem" : "2rem");
@@ -37,6 +46,28 @@ export default function BannerSection({
   const borderRadius = styles?.borderRadius || "1rem";
 
   const finalBackgroundImage = backgroundImage || image || null;
+
+  // ── Helper para resolver estilos con soporte de dispositivo y tema ────────
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = isDesktop ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
 
   // ── Helper para obtener posicionamiento según device ────────────────────
   const getPositioningStyle = (fieldName: string, isDesktop: boolean): React.CSSProperties => {
@@ -100,8 +131,7 @@ export default function BannerSection({
             <h2
               className="section-title mb-1 drop-shadow-lg"
               style={{
-                ...(fieldStyles?.title || {}),
-                ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.titleMobile || {}) : {}),
+                ...resolveFieldStyle("title"),
                 ...getPositioningStyle("title", isDesktop),
                 ...(fieldPositions?.title ? { position: "absolute" } : {}),
               }}
@@ -113,8 +143,7 @@ export default function BannerSection({
             <p
               className="section-subtitle page-lead opacity-90 drop-shadow"
               style={{
-                ...(fieldStyles?.subtitle || {}),
-                ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.subtitleMobile || {}) : {}),
+                ...resolveFieldStyle("subtitle"),
                 ...getPositioningStyle("subtitle", isDesktop),
                 ...(fieldPositions?.subtitle ? { position: "absolute" } : {}),
               }}
@@ -126,8 +155,7 @@ export default function BannerSection({
             <p
               className="section-subtitle page-lead opacity-90 drop-shadow"
               style={{
-                ...(fieldStyles?.subtitle2 || {}),
-                ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.subtitle2Mobile || {}) : {}),
+                ...resolveFieldStyle("subtitle2"),
                 ...getPositioningStyle("subtitle2", isDesktop),
                 ...(fieldPositions?.subtitle2 ? { position: "absolute" } : {}),
               }}
@@ -139,8 +167,7 @@ export default function BannerSection({
             <p
               className="section-subtitle page-lead opacity-90 drop-shadow"
               style={{
-                ...(fieldStyles?.subtitle3 || {}),
-                ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.subtitle3Mobile || {}) : {}),
+                ...resolveFieldStyle("subtitle3"),
                 ...getPositioningStyle("subtitle3", isDesktop),
                 ...(fieldPositions?.subtitle3 ? { position: "absolute" } : {}),
               }}

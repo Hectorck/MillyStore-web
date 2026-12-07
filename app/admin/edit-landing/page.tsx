@@ -108,6 +108,7 @@ export default function LandingEditor() {
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
     "desktop"
   );
+  const [previewTheme, setPreviewTheme] = useState<"light" | "dark">("light");
   const [activeHeroIndex, setActiveHeroIndex] = useState<Record<string, number>>({});
   const [editingPositionsSection, setEditingPositionsSection] = useState<string | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -475,26 +476,61 @@ export default function LandingEditor() {
       const currentFieldStyles = current.fieldStyles || {};
       let currentStyle = currentFieldStyles[fieldName] || {};
 
-      // Normalize legacy shape -> { desktop: legacy }
+      // Normalize legacy shape -> { desktop: { light: legacy, dark: {} }, mobile: { light: legacy, dark: {} } }
       if (currentStyle && ((currentStyle as any).desktop === undefined && (currentStyle as any).mobile === undefined)) {
-        currentStyle = { desktop: { ...(currentStyle as any) } } as any;
+        const legacyStyle = { ...(currentStyle as any) };
+        currentStyle = {
+          desktop: { light: legacyStyle, dark: {} },
+          mobile: { light: legacyStyle, dark: {} }
+        } as any;
+      }
+
+      // Normalize device-scoped but not theme-scoped -> { desktop: { light: existing, dark: {} }, ... }
+      if (currentStyle && ((currentStyle as any).desktop !== undefined || (currentStyle as any).mobile !== undefined)) {
+        const deviceKey = previewDevice || "desktop";
+        const deviceStyle = (currentStyle as any)[deviceKey] || {};
+        if (deviceStyle.light === undefined && deviceStyle.dark === undefined) {
+          // Legacy device-scoped shape -> migrate to theme-scoped
+          (currentStyle as any)[deviceKey] = {
+            light: { ...deviceStyle },
+            dark: {}
+          };
+        }
+        // Ensure the other device also has the structure if it exists
+        const otherDeviceKey = deviceKey === "desktop" ? "mobile" : "desktop";
+        const otherDeviceStyle = (currentStyle as any)[otherDeviceKey];
+        if (otherDeviceStyle && (otherDeviceStyle.light === undefined && otherDeviceStyle.dark === undefined)) {
+          (currentStyle as any)[otherDeviceKey] = {
+            light: { ...otherDeviceStyle },
+            dark: {}
+          };
+        }
       }
 
       const deviceKey = previewDevice || "desktop";
+      const themeKey = previewTheme || "light";
 
-      const newFieldStyleForDevice = {
-        ...((currentStyle as any)?.[deviceKey] || {}),
+      const currentDeviceStyle = (currentStyle as any)?.[deviceKey] || {};
+      const currentThemeStyle = currentDeviceStyle[themeKey] || {};
+
+      const newThemeStyle = {
+        ...currentThemeStyle,
         [styleKey]: value,
+      };
+
+      const newFieldStyle = {
+        ...((currentStyle as any) || {}),
+        [deviceKey]: {
+          ...currentDeviceStyle,
+          [themeKey]: newThemeStyle,
+        },
       };
 
       updated[idx] = {
         ...current,
         fieldStyles: {
           ...currentFieldStyles,
-          [fieldName]: {
-            ...((currentStyle as any) || {}),
-            [deviceKey]: newFieldStyleForDevice,
-          },
+          [fieldName]: newFieldStyle,
         },
       };
       saveLandingSections(updated);
@@ -502,7 +538,7 @@ export default function LandingEditor() {
       setTimeout(() => setSaving(false), 500);
       return updated;
     });
-  }, [activeHeroIndex, previewDevice]);
+  }, [activeHeroIndex, previewDevice, previewTheme]);
 
   const updateHeroItems = useCallback(async (
     sectionIndex: number,
@@ -630,12 +666,46 @@ export default function LandingEditor() {
       const item = copy[itemIndex] || {};
       const currentFieldStyles = (item as any).fieldStyles || {};
       let currentStyle = currentFieldStyles[fieldName] || {};
+
+      // Normalize legacy shape -> { desktop: { light: legacy, dark: {} }, mobile: { light: legacy, dark: {} } }
       if (currentStyle && (((currentStyle as any).desktop === undefined) && ((currentStyle as any).mobile === undefined))) {
-        currentStyle = { desktop: { ...(currentStyle as any) } } as any;
+        const legacyStyle = { ...(currentStyle as any) };
+        currentStyle = {
+          desktop: { light: legacyStyle, dark: {} },
+          mobile: { light: legacyStyle, dark: {} }
+        } as any;
       }
+
+      // Normalize device-scoped but not theme-scoped -> { desktop: { light: existing, dark: {} }, ... }
+      if (currentStyle && ((currentStyle as any).desktop !== undefined || (currentStyle as any).mobile !== undefined)) {
+        const deviceKey = previewDevice || "desktop";
+        const deviceStyle = (currentStyle as any)[deviceKey] || {};
+        if (deviceStyle.light === undefined && deviceStyle.dark === undefined) {
+          // Legacy device-scoped shape -> migrate to theme-scoped
+          (currentStyle as any)[deviceKey] = {
+            light: { ...deviceStyle },
+            dark: {}
+          };
+        }
+        // Ensure the other device also has the structure if it exists
+        const otherDeviceKey = deviceKey === "desktop" ? "mobile" : "desktop";
+        const otherDeviceStyle = (currentStyle as any)[otherDeviceKey];
+        if (otherDeviceStyle && (otherDeviceStyle.light === undefined && otherDeviceStyle.dark === undefined)) {
+          (currentStyle as any)[otherDeviceKey] = {
+            light: { ...otherDeviceStyle },
+            dark: {}
+          };
+        }
+      }
+
       const deviceKey = previewDevice || "desktop";
-      const newFieldStyleForDevice = {
-        ...(((currentStyle as any)?.[deviceKey]) || {}),
+      const themeKey = previewTheme || "light";
+
+      const currentDeviceStyle = (currentStyle as any)?.[deviceKey] || {};
+      const currentThemeStyle = currentDeviceStyle[themeKey] || {};
+
+      const newThemeStyle = {
+        ...currentThemeStyle,
         [styleKey]: value,
       };
 
@@ -645,7 +715,10 @@ export default function LandingEditor() {
           ...currentFieldStyles,
           [fieldName]: {
             ...((currentStyle as any) || {}),
-            [deviceKey]: newFieldStyleForDevice,
+            [deviceKey]: {
+              ...currentDeviceStyle,
+              [themeKey]: newThemeStyle,
+            },
           },
         },
       } as any;
@@ -663,7 +736,7 @@ export default function LandingEditor() {
       setTimeout(() => setSaving(false), 500);
       return updated;
     });
-  }, [previewDevice]);
+  }, [previewDevice, previewTheme]);
 
   const handleHeroItemFieldChange = useCallback(async (
     sectionIndex: number,
@@ -1326,7 +1399,7 @@ export default function LandingEditor() {
     return Math.max(0, Math.min(storedIndex, itemCount - 1));
   }, [activeHeroIndex]);
 
-  const buildHeroPreviewProps = useCallback((section: any, previewDeviceValue: "desktop" | "mobile") => {
+  const buildHeroPreviewProps = useCallback((section: any, previewDeviceValue: "desktop" | "mobile", previewThemeValue: "light" | "dark" = "light") => {
     const sectionProps = section.props || {};
     const { items: _ignoredItems, ...baseProps } = sectionProps;
     const heroItems = Array.isArray(sectionProps.items) ? sectionProps.items : [];
@@ -1341,6 +1414,7 @@ export default function LandingEditor() {
           ...baseProps,
           items: [{ ...safeItem }],
           device: previewDeviceValue,
+          theme: previewThemeValue,
         },
         fieldPositions: fieldPositions || {},
         fieldStyles: fieldStyles || {},
@@ -1351,6 +1425,7 @@ export default function LandingEditor() {
       props: {
         ...baseProps,
         device: previewDeviceValue,
+        theme: previewThemeValue,
       },
       fieldPositions: section.fieldPositions || {},
       fieldStyles: section.fieldStyles || {},
@@ -2009,13 +2084,20 @@ export default function LandingEditor() {
                                       const isActiveField = activeFieldStyles[section.id] === field.name;
                                       const rawFieldStyle = fieldStyles[field.name] || {};
                                       let currentFieldStyle: any = {};
-                                      // Normalize device-scoped styles: prefer current previewDevice, fallback to desktop, then legacy flat shape
+                                      // Normalize device-scoped and theme-scoped styles: prefer current previewDevice and previewTheme
                                       if (rawFieldStyle) {
                                         if ((rawFieldStyle as any).desktop === undefined && (rawFieldStyle as any).mobile === undefined) {
                                           // legacy flat shape
                                           currentFieldStyle = rawFieldStyle;
                                         } else {
-                                          currentFieldStyle = (rawFieldStyle as any)[previewDevice] || (rawFieldStyle as any).desktop || {};
+                                          const deviceStyle = (rawFieldStyle as any)[previewDevice] || (rawFieldStyle as any).desktop || {};
+                                          if (deviceStyle.light === undefined && deviceStyle.dark === undefined) {
+                                            // legacy device-scoped shape (no theme)
+                                            currentFieldStyle = deviceStyle;
+                                          } else {
+                                            // theme-scoped shape
+                                            currentFieldStyle = deviceStyle[previewTheme] || deviceStyle.light || {};
+                                          }
                                         }
                                       }
 
@@ -4049,6 +4131,22 @@ export default function LandingEditor() {
                                         tune
                                       </span>
                                       Estilos
+                                      <span className="flex items-center gap-1 ml-2">
+                                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                          previewDevice === "desktop"
+                                            ? "bg-purple-100 text-purple-700"
+                                            : "bg-blue-100 text-blue-700"
+                                        }`}>
+                                          {previewDevice === "desktop" ? "Laptop" : "Móvil"}
+                                        </span>
+                                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                          previewTheme === "light"
+                                            ? "bg-amber-100 text-amber-700"
+                                            : "bg-indigo-100 text-indigo-700"
+                                        }`}>
+                                          {previewTheme === "light" ? "Claro" : "Oscuro"}
+                                        </span>
+                                      </span>
                                     </h4>
                                     {styleFields.map((field: any) => {
                                       const value = (styles as any)[field.name] ?? "";
@@ -4151,8 +4249,36 @@ export default function LandingEditor() {
                                       </button>
                                     </div>
 
+                                    {/* Selector de tema */}
+                                    <div className="flex gap-2 px-4">
+                                      <button
+                                        type="button"
+                                        className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                                          previewTheme === "light"
+                                            ? "bg-amber-100 text-amber-700 border-amber-300 shadow-sm"
+                                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                                        }`}
+                                        onClick={() => setPreviewTheme("light")}
+                                      >
+                                        <span className="material-icons-round inline text-[14px] mr-1">light_mode</span>
+                                        Claro
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                                          previewTheme === "dark"
+                                            ? "bg-indigo-100 text-indigo-700 border-indigo-300 shadow-sm"
+                                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                                        }`}
+                                        onClick={() => setPreviewTheme("dark")}
+                                      >
+                                        <span className="material-icons-round inline text-[14px] mr-1">dark_mode</span>
+                                        Oscuro
+                                      </button>
+                                    </div>
+
                                     {/* DraggablePreviewEditor - con padding para scrollear si es muy grande */}
-                                    <div className="bg-linear-to-b from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 py-6 px-4 overflow-x-auto min-h-fit">
+                                    <div className={`${previewTheme === "dark" ? "dark" : ""} bg-linear-to-b from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 py-6 px-4 overflow-x-auto min-h-fit`}>
                                       {(() => {
                                         const heroItems = (section.props?.items as any[]) || [];
                                         const activeIdx = getResolvedHeroIndex(section.id, heroItems.length);
@@ -4165,7 +4291,7 @@ export default function LandingEditor() {
 
                                         return (
                                           <DraggablePreviewEditor
-                                            key={`${section.id}-${String(activeIdx)}-${previewDevice}`}
+                                            key={`${section.id}-${String(activeIdx)}-${previewDevice}-${previewTheme}`}
                                             sectionType={section.type as "hero" | "banner"}
                                             device={previewDevice}
                                             positions={positionsToPass}
@@ -4174,6 +4300,7 @@ export default function LandingEditor() {
                                                 ? buildHeroPositioningValues(section, activeIdx)
                                                 : ((section.props as any) || {})
                                             }
+                                            theme={previewTheme}
                                             onPositionChange={createPositionChangeHandler(
                                               idx,
                                               section.type === "hero" && typeof activeIdx === "number" ? activeIdx : undefined
@@ -4310,27 +4437,57 @@ export default function LandingEditor() {
                 M+�vil
               </button>
             </div>
+            <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-1 py-0.5 text-xs ml-2">
+              <button
+                type="button"
+                className={`flex items-center gap-1 px-2 py-1 rounded-full ${
+                  previewTheme === "light"
+                    ? "bg-amber-50 text-amber-700 shadow-sm"
+                    : "text-slate-500"
+                }`}
+                onClick={() => setPreviewTheme("light")}
+              >
+                <span className="material-icons-round text-[16px]">
+                  light_mode
+                </span>
+                Claro
+              </button>
+              <button
+                type="button"
+                className={`flex items-center gap-1 px-2 py-1 rounded-full ${
+                  previewTheme === "dark"
+                    ? "bg-indigo-50 text-indigo-700 shadow-sm"
+                    : "text-slate-500"
+                }`}
+                onClick={() => setPreviewTheme("dark")}
+              >
+                <span className="material-icons-round text-[16px]">
+                  dark_mode
+                </span>
+                Oscuro
+              </button>
+            </div>
           </div>
           <p className="text-sm text-slate-500 mb-3">
             Para ver exactamente lo que se vera en la pagina principal, da click en el icono del ojo
           </p>
           <div className="flex justify-center">
             <div
-              key={previewDevice}
+              key={`${previewDevice}-${previewTheme}`}
               className={
                 previewDevice === "mobile"
                   ? "w-97.5 max-w-full border border-slate-300 dark:border-slate-700 rounded-[2.5rem] p-4 bg-slate-100 dark:bg-slate-900 shadow-inner"
                   : "w-full max-w-5xl border border-slate-300 dark:border-slate-700 rounded-xl bg-slate-100 dark:bg-slate-900 shadow-inner"
               }
             >
-              <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-white min-h-full flex flex-col mt-2">
+              <div className={`${previewTheme === "dark" ? "dark" : ""} bg-white dark:bg-slate-950 text-slate-900 dark:text-white min-h-full flex flex-col mt-2`}>
                 <main className="flex-1 pb-24 lg:pb-0">
                   {hero && (
                     <SectionRenderer
                       section={{
                         id: "hero-preview",
                         type: "hero",
-                        ...buildHeroPreviewProps({ id: "hero-preview", props: hero, fieldPositions: (hero as any).fieldPositions || {}, fieldStyles: (hero as any).fieldStyles || {} }, previewDevice),
+                        ...buildHeroPreviewProps({ id: "hero-preview", props: hero, fieldPositions: (hero as any).fieldPositions || {}, fieldStyles: (hero as any).fieldStyles || {} }, previewDevice, previewTheme),
                         styles: {},
                         order: 0,
                         hidden: false,
@@ -4383,12 +4540,12 @@ export default function LandingEditor() {
                           device: previewDevice,
                         };
                       } else if (section.type === "hero") {
-                        const normalized = buildHeroPreviewProps(section, previewDevice);
+                        const normalized = buildHeroPreviewProps(section, previewDevice, previewTheme);
                         previewSection.props = normalized.props;
                         previewSection.fieldPositions = normalized.fieldPositions;
                         previewSection.fieldStyles = normalized.fieldStyles;
                       } else {
-                        previewSection.props = { ...(section.props || {}), device: previewDevice };
+                        previewSection.props = { ...(section.props || {}), device: previewDevice, theme: previewTheme };
                       }
                       // Aplanar fieldStyles responsive para la preview
                       if (previewSection.fieldStyles) {
@@ -4397,9 +4554,15 @@ export default function LandingEditor() {
                             // Detectar si hay estructura responsive (desktop o mobile definidos)
                             const hasResponsiveStructure = v && ((v as any).desktop !== undefined || (v as any).mobile !== undefined);
                             if (hasResponsiveStructure) {
-                              return [k, (v as any)[previewDevice] || (v as any).desktop || {}];
+                              const deviceStyle = (v as any)[previewDevice] || (v as any).desktop || {};
+                              // Detectar si hay estructura de tema (light o dark definidos)
+                              const hasThemeStructure = deviceStyle && (deviceStyle.light !== undefined || deviceStyle.dark !== undefined);
+                              if (hasThemeStructure) {
+                                return [k, deviceStyle[previewTheme] || deviceStyle.light || {}];
+                              }
+                              return [k, deviceStyle];
                             }
-                            
+
                             return [k, v || {}];
                           })
                         );
@@ -4458,14 +4621,14 @@ export default function LandingEditor() {
             </button>
 
             <div
-              key={previewDevice + "-modal"}
+              key={`${previewDevice}-${previewTheme}-modal`}
               className={
                 previewDevice === "mobile"
                   ? "w-103.5 max-w-full max-h-[85vh] overflow-y-auto rounded-4xl border border-slate-300 bg-slate-100 dark:bg-slate-900 shadow-xl"
                   : "w-full max-w-6xl max-h-[85vh] overflow-y-auto rounded-xl border border-slate-300 bg-slate-50 dark:bg-slate-900 shadow-xl"
               }
             >
-              <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-white min-h-full">
+              <div className={`${previewTheme === "dark" ? "dark" : ""} bg-white dark:bg-slate-950 text-slate-900 dark:text-white min-h-full`}>
                   <main className="flex-1 pb-24 lg:pb-0 mt-2">
                     {hero && (
                       <SectionRenderer
@@ -4481,6 +4644,7 @@ export default function LandingEditor() {
                               image: hero.image,
                               images: (hero as any).images,
                               device: previewDevice,
+                              theme: previewTheme,
                           },
                             fieldPositions: (hero as any).fieldPositions || {},
                             styles: {},
@@ -4496,21 +4660,37 @@ export default function LandingEditor() {
                       .map((section) => {
                         let previewSection = { ...section } as any;
                         if (section.type === "featuredProducts") {
-                          previewSection.props = { ...(section.props || {}), products: featuredProducts, device: previewDevice };
+                          previewSection.props = { ...(section.props || {}), products: featuredProducts, device: previewDevice, theme: previewTheme };
                         } else if (section.type === "featuredCategories") {
-                          previewSection.props = { ...(section.props || {}), device: previewDevice };
+                          previewSection.props = { ...(section.props || {}), device: previewDevice, theme: previewTheme };
                         } else if (section.type === "featuredCollections") {
-                          previewSection.props = { ...(section.props || {}), device: previewDevice };
+                          previewSection.props = { ...(section.props || {}), device: previewDevice, theme: previewTheme };
                         } else if (section.type === "hero") {
-                            const normalized = buildHeroPreviewProps(section, previewDevice);
+                            const normalized = buildHeroPreviewProps(section, previewDevice, previewTheme);
                             previewSection.props = normalized.props;
                             previewSection.fieldPositions = normalized.fieldPositions;
                             previewSection.fieldStyles = normalized.fieldStyles;
                         } else {
-                          previewSection.props = { ...(section.props || {}), device: previewDevice };
+                          previewSection.props = { ...(section.props || {}), device: previewDevice, theme: previewTheme };
                         }
 
-                        // debug logs removed
+                        // Aplanar fieldStyles responsive para la preview (modal)
+                        if (previewSection.fieldStyles) {
+                          previewSection.fieldStyles = Object.fromEntries(
+                            Object.entries(previewSection.fieldStyles).map(([k, v]) => {
+                              const hasResponsiveStructure = v && ((v as any).desktop !== undefined || (v as any).mobile !== undefined);
+                              if (hasResponsiveStructure) {
+                                const deviceStyle = (v as any)[previewDevice] || (v as any).desktop || {};
+                                const hasThemeStructure = deviceStyle && (deviceStyle.light !== undefined || deviceStyle.dark !== undefined);
+                                if (hasThemeStructure) {
+                                  return [k, deviceStyle[previewTheme] || deviceStyle.light || {}];
+                                }
+                                return [k, deviceStyle];
+                              }
+                              return [k, v || {}];
+                            })
+                          );
+                        }
 
                         return <SectionRenderer key={section.id} section={previewSection} />;
                       })}

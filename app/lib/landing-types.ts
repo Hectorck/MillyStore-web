@@ -1,4 +1,6 @@
-export type LandingSectionStyles = {
+import React from "react";
+
+export type LandingSectionStyleProperties = {
   backgroundColor?: string;
   textColor?: string;
   paddingTop?: string;
@@ -7,6 +9,55 @@ export type LandingSectionStyles = {
   containerWidth?: "full" | "container" | "narrow";
   borderRadius?: string;
 };
+
+// Hook para detectar el tema actual del sistema
+export function useTheme(): "light" | "dark" {
+  const [theme, setTheme] = React.useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "dark";
+    const stored = localStorage.getItem('tecno-theme');
+    if (stored === "light" || stored === "dark") return stored;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light";
+  });
+
+  React.useEffect(() => {
+    const handleThemeChange = () => {
+      const stored = localStorage.getItem('tecno-theme');
+      if (stored === "light" || stored === "dark") {
+        setTheme(stored);
+      } else {
+        setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light");
+      }
+    };
+
+    const handleCustomEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<{ theme: string }>;
+      if (customEvent.detail?.theme === "light" || customEvent.detail?.theme === "dark") {
+        setTheme(customEvent.detail.theme);
+      }
+    };
+
+    window.addEventListener('storage', handleThemeChange);
+    window.addEventListener('theme-changed', handleCustomEvent);
+
+    return () => {
+      window.removeEventListener('storage', handleThemeChange);
+      window.removeEventListener('theme-changed', handleCustomEvent);
+    };
+  }, []);
+
+  return theme;
+}
+
+export type LandingSectionStyles = {
+  desktop?: {
+    light?: LandingSectionStyleProperties;
+    dark?: LandingSectionStyleProperties;
+  };
+  mobile?: {
+    light?: LandingSectionStyleProperties;
+    dark?: LandingSectionStyleProperties;
+  };
+} & LandingSectionStyleProperties; // Para compatibilidad con legacy (estructura plana)
 
 // Hero especial para Google Maps
 export type HeroGoogleReview = {
@@ -31,7 +82,7 @@ export type FieldPosition = {
   zIndex?: number;
 };
 
-export type LandingFieldStyle = {
+export type LandingFieldStyleProperties = {
   color?: string;
   fontWeight?: "normal" | "bold";
   fontStyle?: "normal" | "italic";
@@ -42,6 +93,17 @@ export type LandingFieldStyle = {
   paddingInline?: string;
   paddingBlock?: string;
 };
+
+export type LandingFieldStyle = {
+  desktop?: {
+    light?: LandingFieldStyleProperties;
+    dark?: LandingFieldStyleProperties;
+  };
+  mobile?: {
+    light?: LandingFieldStyleProperties;
+    dark?: LandingFieldStyleProperties;
+  };
+} & LandingFieldStyleProperties; // Para compatibilidad con legacy (estructura plana)
 
 export type LandingSection = {
   id: string;
@@ -98,3 +160,58 @@ export type VIPProductsSectionProps = {
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "mobile" | "desktop";
 };
+
+export type PreviewTheme = "light" | "dark";
+export type PreviewDevice = "desktop" | "mobile";
+
+// Helper para resolver estilos de campo con soporte para dispositivo y tema
+export function resolveFieldStyle(
+  fieldStyle: LandingFieldStyle | undefined,
+  isDesktop: boolean,
+  theme?: "light" | "dark"
+): React.CSSProperties {
+  if (!fieldStyle) return {};
+
+  // Legacy flat shape (no device/theme scoping)
+  if (fieldStyle.desktop === undefined && fieldStyle.mobile === undefined) {
+    return fieldStyle as React.CSSProperties;
+  }
+
+  const deviceKey = isDesktop ? "desktop" : "mobile";
+  const deviceStyle = (fieldStyle as any)[deviceKey] || {};
+
+  // Device-scoped but not theme-scoped (legacy)
+  if (deviceStyle.light === undefined && deviceStyle.dark === undefined) {
+    return deviceStyle as React.CSSProperties;
+  }
+
+  // Theme-scoped
+  const themeKey = theme || "light";
+  return (deviceStyle[themeKey] || deviceStyle.light || {}) as React.CSSProperties;
+}
+
+// Helper para resolver estilos de sección con soporte para dispositivo y tema
+export function resolveSectionStyle(
+  sectionStyle: LandingSectionStyles | undefined,
+  isDesktop: boolean,
+  theme?: "light" | "dark"
+): React.CSSProperties {
+  if (!sectionStyle) return {};
+
+  // Legacy flat shape (no device/theme scoping)
+  if (sectionStyle.desktop === undefined && sectionStyle.mobile === undefined) {
+    return sectionStyle as React.CSSProperties;
+  }
+
+  const deviceKey = isDesktop ? "desktop" : "mobile";
+  const deviceStyle = (sectionStyle as any)[deviceKey] || {};
+
+  // Device-scoped but not theme-scoped (legacy)
+  if (deviceStyle.light === undefined && deviceStyle.dark === undefined) {
+    return deviceStyle as React.CSSProperties;
+  }
+
+  // Theme-scoped
+  const themeKey = theme || "light";
+  return (deviceStyle[themeKey] || deviceStyle.light || {}) as React.CSSProperties;
+}

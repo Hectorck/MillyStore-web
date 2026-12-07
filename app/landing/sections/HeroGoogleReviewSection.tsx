@@ -2,8 +2,12 @@
 
 import React from "react";
 import type { HeroGoogleReview, LandingSectionStyles, LandingFieldStyle } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
-export type HeroGoogleReviewSectionProps = HeroGoogleReview;
+export type HeroGoogleReviewSectionProps = HeroGoogleReview & {
+  device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
+};
 
 export default function HeroGoogleReviewSection({
   title,
@@ -17,7 +21,13 @@ export default function HeroGoogleReviewSection({
   rating,
   ratingCount,
   generalMessage,
+  device,
+  theme: themeProp,
 }: HeroGoogleReviewSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
   const paddingTop = styles?.paddingTop || "3rem";
@@ -25,10 +35,32 @@ export default function HeroGoogleReviewSection({
   const textAlign: React.CSSProperties["textAlign"] = styles?.textAlign || "left";
   const borderRadius = styles?.borderRadius || "1.5rem";
 
-  const badgeStyle: React.CSSProperties | undefined = fieldStyles?.badge || {};
-  const titleStyle: React.CSSProperties | undefined = fieldStyles?.title || {};
-  const subtitleStyle: React.CSSProperties | undefined = fieldStyles?.subtitle || {};
-  const buttonTextStyle: React.CSSProperties | undefined = fieldStyles?.buttonText || {};
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const badgeStyle = resolveFieldStyle("badge");
+  const titleStyle = resolveFieldStyle("title");
+  const subtitleStyle = resolveFieldStyle("subtitle");
+  const buttonTextStyle = resolveFieldStyle("buttonText");
 
   return (
     <section

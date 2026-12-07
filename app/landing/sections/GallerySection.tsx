@@ -5,6 +5,7 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 export type GallerySectionProps = {
   title?: string;
@@ -12,6 +13,8 @@ export type GallerySectionProps = {
   items?: { title?: string; image?: string }[];
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
+  device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
 };
 
 // Cuántas columnas mostrar según breakpoint
@@ -27,7 +30,13 @@ export default function GallerySection({
   items,
   styles,
   fieldStyles,
+  device,
+  theme: themeProp,
 }: GallerySectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "1rem" : "3rem");
   const paddingBottom = styles?.paddingBottom || (typeof window !== "undefined" && window.innerWidth < 768 ? "1rem" : "3rem");
 
@@ -93,7 +102,30 @@ export default function GallerySection({
     visibleItems.push(galleryItems[(currentIndex + i) % galleryItems.length]);
   }
 
-  const itemTitleStyle = fieldStyles?.itemTitle;
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const itemTitleStyle = resolveFieldStyle("itemTitle");
+  const titleStyle = resolveFieldStyle("title");
 
   return (
     <section
@@ -105,7 +137,7 @@ export default function GallerySection({
         <div className="mb-6 text-center">
           <h2
             className="section-title"
-            style={fieldStyles?.title || { color: "var(--text)" }}
+            style={titleStyle.color ? titleStyle : { color: "var(--text)" }}
           >
             {title}
           </h2>

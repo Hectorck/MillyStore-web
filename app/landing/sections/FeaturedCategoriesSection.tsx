@@ -5,6 +5,7 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 export type FeaturedCategoryItem = {
   title?: string;
@@ -18,6 +19,7 @@ export type FeaturedCategoriesSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
 };
 
 export default function FeaturedCategoriesSection({
@@ -25,7 +27,13 @@ export default function FeaturedCategoriesSection({
   items,
   styles,
   fieldStyles,
+  device,
+  theme: themeProp,
 }: FeaturedCategoriesSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "0.5rem" : "2rem");
@@ -34,6 +42,31 @@ export default function FeaturedCategoriesSection({
   const categories = (items || []).filter(
     (c) => c && (c.title || c.image || c.link)
   );
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const titleStyle = resolveFieldStyle("title");
+  const itemTitleStyle = resolveFieldStyle("itemTitle");
 
   if (!categories.length && !title) return null;
 
@@ -51,7 +84,7 @@ export default function FeaturedCategoriesSection({
         {title && (
           <h2
             className="section-title py-2 text-center"
-            style={fieldStyles?.title || { color: "var(--text)" }}
+            style={titleStyle.color ? titleStyle : { color: "var(--text)" }}
           >
             {title}
           </h2>
@@ -76,7 +109,7 @@ export default function FeaturedCategoriesSection({
               {cat.title && (
                 <h3
                   className="section-subtitle page-lead text-center md:text-left"
-                  style={fieldStyles?.itemTitle || { color: "var(--text, #584738)" }}
+                  style={itemTitleStyle.color ? itemTitleStyle : { color: "var(--text, #584738)" }}
                 >
                   {cat.title}
                 </h3>

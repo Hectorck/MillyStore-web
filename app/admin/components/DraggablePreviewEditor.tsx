@@ -35,6 +35,7 @@ interface DraggablePreviewEditorProps {
   onPositionChange: any;
   image?: string;
   values?: Record<string, any>;
+  theme?: "light" | "dark";
 }
 
 export default function DraggablePreviewEditor({
@@ -44,6 +45,7 @@ export default function DraggablePreviewEditor({
   onPositionChange,
   image,
   values,
+  theme,
 }: DraggablePreviewEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -308,7 +310,7 @@ export default function DraggablePreviewEditor({
   }, [editableFields]);
 
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className={`${theme === "dark" ? "dark" : ""} flex flex-col gap-3 w-full`}>
       <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
         Vista previa ({device === "desktop" ? "Desktop" : "Mobile"})
         {imageDimensions.width > 0 && (

@@ -6,6 +6,7 @@ import type {
   LandingFieldStyle,
   FieldPosition,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 export type TitleSubtitleSectionProps = {
   title?: string;
@@ -13,6 +14,8 @@ export type TitleSubtitleSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   fieldPositions?: Record<string, { desktop?: FieldPosition; mobile?: FieldPosition }>;
+  device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
 };
 
 export default function TitleSubtitleSection({
@@ -21,13 +24,44 @@ export default function TitleSubtitleSection({
   styles,
   fieldStyles,
   fieldPositions,
+  device,
+  theme: themeProp,
 }: TitleSubtitleSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
   const paddingTop = styles?.paddingTop || "2rem";
   const paddingBottom = styles?.paddingBottom || "2rem";
   const borderRadius = styles?.borderRadius || "0";
   const textAlign = styles?.textAlign || "center";
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = isDesktop ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const titleStyle = resolveFieldStyle("title");
+  const subtitleStyle = resolveFieldStyle("subtitle");
 
   const getPositioningStyle = (fieldName: string, isDesktop: boolean): React.CSSProperties => {
     if (!fieldPositions?.[fieldName]) return {};
@@ -73,8 +107,7 @@ export default function TitleSubtitleSection({
           <h2
             className="section-title mb-4"
             style={{
-              ...(fieldStyles?.title || {}),
-              ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.titleMobile || {}) : {}),
+              ...titleStyle,
               ...getPositioningStyle("title", isDesktop),
               ...(fieldPositions?.title ? { position: "absolute" } : {}),
               textAlign,
@@ -87,8 +120,7 @@ export default function TitleSubtitleSection({
           <p
             className="section-subtitle"
             style={{
-              ...(fieldStyles?.subtitle || {}),
-              ...(typeof window !== 'undefined' && window.innerWidth < 640 ? (fieldStyles?.subtitleMobile || {}) : {}),
+              ...subtitleStyle,
               ...getPositioningStyle("subtitle", isDesktop),
               ...(fieldPositions?.subtitle ? { position: "absolute" } : {}),
               textAlign,

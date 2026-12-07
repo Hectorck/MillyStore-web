@@ -1,19 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import type {
   LandingSectionStyles,
   LandingFieldStyle,
   VIPProductItem,
 } from "../../lib/landing-types";
-import { themeManager } from "../../components/themeManager";
+import { useTheme } from "../../lib/landing-types";
 
 export type VIPProductsSectionProps = {
   items?: VIPProductItem[];
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "mobile" | "desktop";
+  theme?: "light" | "dark";
 };
 
 export default function VIPProductsSection({
@@ -21,22 +22,37 @@ export default function VIPProductsSection({
   styles,
   fieldStyles,
   device,
+  theme: themeProp,
 }: VIPProductsSectionProps) {
-  const [theme, setTheme] = useState("dark");
-
-  useEffect(() => {
-    const checkTheme = () => setTheme(themeManager.getTheme());
-    checkTheme();
-    const handler = () => checkTheme();
-    window.addEventListener("theme-changed", handler);
-    return () => window.removeEventListener("theme-changed", handler);
-  }, []);
-
-  const isLight = theme === "light";
+  const systemTheme = useTheme();
+  const resolvedTheme = themeProp || systemTheme;
+  const isLight = resolvedTheme === "light";
   const isMobile = device === "mobile" || (typeof window !== "undefined" && window.innerWidth < 768);
 
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "3rem" : "5rem");
   const paddingBottom = styles?.paddingBottom || (typeof window !== "undefined" && window.innerWidth < 768 ? "3rem" : "5rem");
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[resolvedTheme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
 
   if (!items.length) return null;
 
@@ -87,7 +103,7 @@ export default function VIPProductsSection({
                   <span
                     className="inline-block px-4 py-2 rounded-full text-sm font-semibold"
                     style={{
-                      ...(fieldStyles?.badge || {}),
+                      ...resolveFieldStyle("badge"),
                       color: isLight ? "#0f172a" : "#ffffff",
                       backgroundColor: isLight ? "rgba(224, 161, 26, 0.15)" : "rgba(224, 161, 26, 0.2)",
                       borderColor: isLight ? "#e2e8f0" : "rgba(224, 161, 26, 0.3)",
@@ -104,7 +120,7 @@ export default function VIPProductsSection({
                   <h2
                     className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight"
                     style={{
-                      ...(fieldStyles?.title || {}),
+                      ...resolveFieldStyle("title"),
                       color: isLight ? "#0f172a" : "#ffffff",
                     }}
                   >
@@ -117,7 +133,7 @@ export default function VIPProductsSection({
                   <p
                     className="text-base md:text-lg leading-relaxed"
                     style={{
-                      ...(fieldStyles?.subtitle || {}),
+                      ...resolveFieldStyle("subtitle"),
                       color: isLight ? "#64748b" : "rgba(255, 255, 255, 0.7)",
                     }}
                   >
@@ -131,7 +147,7 @@ export default function VIPProductsSection({
                     href={item.buttonLink}
                     className="inline-flex items-center justify-center px-8 py-4 rounded-xl font-semibold text-base transition-all duration-200 hover:scale-105"
                     style={{
-                      ...(fieldStyles?.button || {}),
+                      ...resolveFieldStyle("button"),
                       backgroundColor: "#E0A11A",
                       color: "#000000",
                     }}

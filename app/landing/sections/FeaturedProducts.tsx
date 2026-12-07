@@ -6,6 +6,7 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 import ProductoCard from "../../components/ProductoCard";
 
 export type FeaturedProductsSectionProps = {
@@ -14,6 +15,7 @@ export type FeaturedProductsSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "mobile" | "desktop";
+  theme?: "light" | "dark";
   loading?: boolean;
 };
 
@@ -23,10 +25,37 @@ export default function FeaturedProductsSection({
   styles,
   fieldStyles,
   device,
+  theme: themeProp,
   loading = false,
 }: FeaturedProductsSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "0.5rem" : "2rem");
   const paddingBottom = styles?.paddingBottom || (typeof window !== "undefined" && window.innerWidth < 768 ? "0.5rem" : "0.5rem");
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
 
   // ── Todos los hooks ANTES de cualquier return condicional ──
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -128,7 +157,7 @@ export default function FeaturedProductsSection({
       {title && (
         <h2
           className="text-3xl text-center sm:text-2xl lg:text-4xl py-2 font-extrabold tracking-tight"
-          style={fieldStyles?.title || { color: "var(--text)" }}
+          style={(() => { const s = resolveFieldStyle("title"); return Object.keys(s).length ? s : { color: "var(--text)" }; })()}
         >
           {title}
         </h2>

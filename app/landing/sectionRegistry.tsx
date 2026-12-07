@@ -6,6 +6,7 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../lib/landing-types";
+import { useTheme } from "../lib/landing-types";
 
 import HeroSection, { HeroSectionProps } from "./sections/HeroSection";
 import BannerSection, { BannerSectionProps } from "./sections/BannerSection";
@@ -50,13 +51,16 @@ export const sectionRegistry: Record<string, ComponentType<any>> = {
 
 // Eliminado fragmento duplicado
 
-export function SectionRenderer({ 
+export function SectionRenderer({
   section,
   isLastHero = false,
-}: { 
+}: {
   section: LandingSection;
   isLastHero?: boolean;
 }) {
+  // Detectar el tema del sistema para resolver estilos por tema
+  const systemTheme = useTheme();
+
   if (section.hidden) return null;
 
   const Component = sectionRegistry[section.type];
@@ -73,6 +77,7 @@ export function SectionRenderer({
   const { props = {}, styles, fieldStyles, fieldPositions } = section;
   let parsedProps = { ...props };
   const deviceForStyles = (parsedProps as any)?.device === "mobile" ? "mobile" : "desktop";
+  const themeForStyles = (parsedProps as any)?.theme || systemTheme || "light";
 
   // Asegurar que el prop loading se pase si existe
   if (props.loading !== undefined) {
@@ -90,10 +95,22 @@ export function SectionRenderer({
         return [fieldName, styleValue || {}];
       }
 
-      return [
-        fieldName,
-        responsiveStyle[deviceForStyles] || responsiveStyle.desktop || responsiveStyle.mobile || {},
-      ];
+      const deviceStyle =
+        responsiveStyle[deviceForStyles] || responsiveStyle.desktop || responsiveStyle.mobile || {};
+
+      // Soporte para estilos por tema (light/dark)
+      const hasThemeShape =
+        deviceStyle &&
+        (deviceStyle.light !== undefined || deviceStyle.dark !== undefined);
+
+      if (hasThemeShape) {
+        return [
+          fieldName,
+          deviceStyle[themeForStyles] || deviceStyle.light || deviceStyle.dark || {},
+        ];
+      }
+
+      return [fieldName, deviceStyle];
     })
   );
   

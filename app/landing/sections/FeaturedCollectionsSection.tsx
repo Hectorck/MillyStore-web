@@ -5,6 +5,7 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 export type FeaturedCollectionItem = {
   bodegaId?: string;
@@ -19,6 +20,7 @@ export type FeaturedCollectionsSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "desktop" | "mobile";
+  theme?: "light" | "dark";
   loading?: boolean;
 };
 
@@ -83,10 +85,40 @@ export default function FeaturedCollectionsSection({
   items,
   styles,
   fieldStyles,
+  device,
+  theme: themeProp,
   loading = false,
 }: FeaturedCollectionsSectionProps) {
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[theme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const titleStyle = resolveFieldStyle("title");
 
   const collections = (items || []).filter(
     (c) => c && (c.title || c.image || c.link)
@@ -221,7 +253,7 @@ export default function FeaturedCollectionsSection({
         {title && (
           <h2
             className="section-title mb-6 md:mb-8 text-center dark:text-white"
-            style={fieldStyles?.title?.color ? fieldStyles.title : undefined}
+            style={titleStyle}
           >
             {title}
           </h2>
@@ -331,10 +363,9 @@ export default function FeaturedCollectionsSection({
                       <h3
                         className="section-subtitle page-lead text-left text-lg md:text-xl font-semibold leading-tight"
                         style={
-                          fieldStyles?.itemTitle ||
-                          (collection.image
+                          (() => { const s = resolveFieldStyle("itemTitle"); return Object.keys(s).length ? s : (collection.image
                             ? { color: "#ffffff" }
-                            : { color: "var(--text, #584738)" })
+                            : { color: "var(--text, #584738)" }); })()
                         }
                       >
                         {collection.title}

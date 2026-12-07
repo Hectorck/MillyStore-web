@@ -5,7 +5,9 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
   FieldPosition,
+  resolveFieldStyle as ResolveFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme } from "../../lib/landing-types";
 
 // ── Hook ────────────────────────────────────────────────────────────────────
 function useGoogleMapsPlaceDetails(placeId?: string, enabled?: boolean) {
@@ -76,6 +78,8 @@ export type HeroSectionProps = {
   items?: HeroItem[];
   // When provided by an editor/preview, forces rendering for that device
   device?: "desktop" | "mobile";
+  // When provided by an editor/preview, forces rendering for that theme
+  theme?: "light" | "dark";
 };
 
 // ── Componente de estrellas ──────────────────────────────────────────────────
@@ -132,8 +136,13 @@ export default function HeroSection({
   googleMaps,
   generalMessage,
   device,
+  theme: themeProp,
 }: HeroSectionProps) {
-  
+
+  // Detectar el tema del sistema si no se pasa explícitamente (para página principal)
+  const systemTheme = useTheme();
+  const theme = themeProp || systemTheme;
+
   const bg = styles?.backgroundColor;
   const color = styles?.textColor;
   const textAlign: React.CSSProperties["textAlign"] = styles?.textAlign || "center";
@@ -302,21 +311,28 @@ export default function HeroSection({
 
   // debug logs removed
 
-  // Helper para resolver estilos por campo considerando legacy y device-aware shape
+  // Helper para resolver estilos por campo considerando legacy, device-aware y theme-aware shape
   const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
     const top = (fieldStyles as any)?.[fieldName] || {};
     const item = (currentFieldStyles as any)[fieldName] || {};
 
-    const pickFor = (value: any) => {
+    const resolveStyle = (value: any) => {
       if (!value) return {};
+      // Check if value has device scoping
       if (value.desktop !== undefined || value.mobile !== undefined) {
-        return isDesktop ? value.desktop || {} : value.mobile || {};
+        const deviceStyle = isDesktop ? value.desktop || {} : value.mobile || {};
+        // Check if device style has theme scoping
+        if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+          const themeKey = theme || "light";
+          return deviceStyle[themeKey] || deviceStyle.light || {};
+        }
+        return deviceStyle;
       }
       return value;
     };
 
-    const topPicked = pickFor(top);
-    const itemPicked = pickFor(item);
+    const topPicked = resolveStyle(top);
+    const itemPicked = resolveStyle(item);
 
     return {
       ...topPicked,

@@ -6,8 +6,8 @@ import type {
   LandingSectionStyles,
   LandingFieldStyle,
 } from "../../lib/landing-types";
+import { useTheme as useSystemTheme } from "../../lib/landing-types";
 import ProductoCard from "../../components/ProductoCard";
-import { themeManager } from "../../components/themeManager";
 
 export type FeaturedProductsSectionProps = {
   title?: string;
@@ -15,6 +15,7 @@ export type FeaturedProductsSectionProps = {
   styles?: LandingSectionStyles;
   fieldStyles?: Record<string, LandingFieldStyle>;
   device?: "mobile" | "desktop";
+  theme?: "light" | "dark";
   loading?: boolean;
 };
 
@@ -45,23 +46,16 @@ export default function FeaturedProductsSection({
   styles,
   fieldStyles,
   loading = false,
+  theme: themeProp,
 }: FeaturedProductsSectionProps) {
-  const [theme, setTheme] = React.useState("dark");
   const [currentIndex, setCurrentIndex] = React.useState(0);
+
+  // Detectar el tema del sistema si no se pasa explícitamente
+  const systemTheme = useSystemTheme();
+  const resolvedTheme = themeProp || systemTheme;
   const [visibleCount, setVisibleCount] = React.useState(4);
   const [isTransitioning, setIsTransitioning] = React.useState(true);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
-
-  React.useEffect(() => {
-    const checkTheme = () => {
-      const currentTheme = themeManager.getTheme();
-      setTheme(currentTheme);
-    };
-    checkTheme();
-    const handler = () => checkTheme();
-    window.addEventListener('theme-changed', handler);
-    return () => window.removeEventListener('theme-changed', handler);
-  }, []);
 
   // Detectar tamaño de pantalla para ajustar visibleCount
   React.useEffect(() => {
@@ -85,12 +79,36 @@ export default function FeaturedProductsSection({
   React.useEffect(() => {
     if (titleRef.current) {
       const titleEl = titleRef.current;
-      titleEl.style.color = theme === "light" ? "#0f172a" : "var(--text)";
+      titleEl.style.color = resolvedTheme === "light" ? "#0f172a" : "var(--text)";
     }
-  }, [theme]);
+  }, [resolvedTheme]);
 
   const paddingTop = styles?.paddingTop || (typeof window !== "undefined" && window.innerWidth < 768 ? "0.5rem" : "2rem");
   const paddingBottom = styles?.paddingBottom || (typeof window !== "undefined" && window.innerWidth < 768 ? "0.5rem" : "0.5rem");
+
+  // Helper para resolver estilos con soporte de dispositivo y tema
+  const resolveFieldStyle = (fieldName: string): React.CSSProperties => {
+    const style = fieldStyles?.[fieldName] || {};
+    if (!style) return {};
+
+    // Legacy flat shape
+    if (style.desktop === undefined && style.mobile === undefined) {
+      return style as React.CSSProperties;
+    }
+
+    // Device-scoped
+    const deviceKey = typeof window !== "undefined" && window.innerWidth >= 768 ? "desktop" : "mobile";
+    const deviceStyle = (style as any)[deviceKey] || (style as any).desktop || {};
+
+    // Theme-scoped
+    if (deviceStyle.light !== undefined || deviceStyle.dark !== undefined) {
+      return deviceStyle[resolvedTheme] || deviceStyle.light || {};
+    }
+
+    return deviceStyle as React.CSSProperties;
+  };
+
+  const titleStyle = resolveFieldStyle("title");
 
   // Filtra productos válidos, ordena por fecha de creación (más nuevo primero) y limita a MAX_PRODUCTS
   const recentProducts = React.useMemo(() => {
@@ -277,7 +295,7 @@ export default function FeaturedProductsSection({
         <h2
           ref={titleRef}
           className="section-title text-center py-2"
-          style={fieldStyles?.title || { color: "var(--text)" }}
+          style={{ ...titleStyle, color: titleStyle.color || (resolvedTheme === "light" ? "#0f172a" : "var(--text)") }}
         >
           {title}
         </h2>
