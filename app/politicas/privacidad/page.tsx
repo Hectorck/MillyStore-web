@@ -8,7 +8,7 @@ const sections = [
   {
     number: "01",
     title: "Responsable del Tratamiento de Datos",
-    body: "iMW. Tienda online de perfumes. Domiciliada en Ecuador. WhatsApp: 0968514889.",
+    body: "MillyStore. Tienda online de moda europea. Domiciliada en Ecuador. WhatsApp: 0985850543.",
   },
   {
     number: "02",
@@ -23,7 +23,7 @@ const sections = [
   {
     number: "04",
     title: "Pedidos por WhatsApp",
-    body: "Al escribirnos al 0968514889, nos autorizas a usar tu número, nombre y el contenido del chat únicamente para: cotizar y procesar tu pedido, enviarte el estado de tu compra y guía de envío, y darte soporte post-venta. No usaremos tu número para publicidad sin tu consentimiento. Puedes pedir que eliminemos la conversación cuando quieras.",
+    body: "Al escribirnos al 0985850543, nos autorizas a usar tu número, nombre y el contenido del chat únicamente para: cotizar y procesar tu pedido, enviarte el estado de tu compra y guía de envío, y darte soporte post-venta. No usaremos tu número para publicidad sin tu consentimiento. Puedes pedir que eliminemos la conversación cuando quieras.",
   },
   {
     number: "05",
@@ -33,7 +33,7 @@ const sections = [
   {
     number: "06",
     title: "Tus Derechos ARCO",
-    body: "Tienes derecho a: Acceso (saber qué datos tenemos tuyos), Rectificación (corregir datos incorrectos), Cancelación (eliminar tu cuenta y datos) y Oposición (que no usemos tus datos para marketing). Escríbenos por WhatsApp al 0968514889 con tu cédula y solicitud. Responderemos dentro de los plazos establecidos por la normativa ecuatoriana.",
+    body: "Tienes derecho a: Acceso (saber qué datos tenemos tuyos), Rectificación (corregir datos incorrectos), Cancelación (eliminar tu cuenta y datos) y Oposición (que no usemos tus datos para marketing). Escríbenos por WhatsApp al 0985850543 con tu cédula y solicitud. Responderemos dentro de los plazos establecidos por la normativa ecuatoriana.",
   },
   {
     number: "07",
@@ -430,7 +430,7 @@ const PoliticaPrivacidad: React.FC = () => {
               POLÍTICA DE<br /><span>PRIVACIDAD</span>
             </h1>
             <p className="pp-subtitle">
-              En iMW protegemos tu información personal. Aquí te explicamos con transparencia cómo recopilamos y usamos tus datos.
+              En MillyStore protegemos tu información personal. Aquí te explicamos con transparencia cómo recopilamos y usamos tus datos.
             </p>
             <p className="pp-date">Última actualización: 01 de Octubre de 2026</p>
             <div className="pp-divider" />
@@ -460,13 +460,13 @@ const PoliticaPrivacidad: React.FC = () => {
                     <p className="pp-contact-desc">
                       Escríbenos para cualquier consulta sobre privacidad o ejercer tus derechos ARCO.
                     </p>
-                    <a href="https://wa.me/593968514889" target="_blank" rel="noreferrer" className="pp-btn">
-                      0968514889
+                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="pp-btn">
+                      0985850543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0968514889</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
                   </div>
                 </div>
               </div>
@@ -488,12 +488,12 @@ const PoliticaPrivacidad: React.FC = () => {
 
           {/* CONSENT NOTE */}
           <div className="pp-consent">
-            Al usar <strong>iMW</strong> y marcar la casilla <strong>"Acepto la Política de Privacidad"</strong> en el checkout, confirmas que leíste y estás de acuerdo con este documento. Conforme a la <strong>Ley Orgánica de Protección de Datos Personales de Ecuador</strong>.
+            Al usar <strong>MillyStore</strong> y marcar la casilla <strong>"Acepto la Política de Privacidad"</strong> en el checkout, confirmas que leíste y estás de acuerdo con este documento. Conforme a la <strong>Ley Orgánica de Protección de Datos Personales de Ecuador</strong>.
           </div>
 
           {/* FOOTER */}
           <div className="pp-footer">
-            <p>Gracias por confiar en iMW. Tu privacidad es lo primero.</p>
+            <p>Gracias por confiar en MillyStore. Tu privacidad es lo primero.</p>
             <Link href="/">← Volver al inicio</Link>
           </div>
         </div>

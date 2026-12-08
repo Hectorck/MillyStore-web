@@ -9,12 +9,12 @@ const sections = [
   {
     number: "01",
     title: "Datos de la Empresa",
-    body: "Razón social: IMW - In My Wardrobe. Tienda online de perfumes. Domicilio: Ecuador. WhatsApp: 0968514889. Horario de atención: Lunes a Viernes de 9:00 a 18:00.",
+    body: "MillyStore. Tienda online de moda europea. Domicilio: Ecuador. WhatsApp: 0985850543. Horario de atención: Lunes a Viernes de 9:00 a 18:00.",
   },
   {
     number: "02",
     title: "Productos y Precios",
-    body: "IMW - In My Wardrobe comercializa perfumes originales importados desde USA a través de su tienda online. Todos los precios están expresados en dólares americanos e incluyen IVA del 15% según ley vigente. Las fotos son referenciales; el color puede variar ligeramente según la configuración de tu pantalla. Nos reservamos el derecho de modificar precios sin previo aviso — el precio válido es el que aparece al momento de confirmar el pago.",
+    body: "MillyStore comercializa moda europea a través de su tienda online. Todos los precios están expresados en dólares americanos e incluyen IVA del 15% según ley vigente. Las fotos son referenciales; el color y la talla pueden variar ligeramente según la configuración de tu pantalla y la disponibilidad del modelo. Nos reservamos el derecho de modificar precios sin previo aviso — el precio válido es el que aparece al momento de confirmar el pago.",
   },
   {
     number: "03",
@@ -29,12 +29,12 @@ const sections = [
   {
     number: "05",
     title: "Envíos",
-    body: "Realizamos envíos a todo Ecuador continental a través de Servientrega. Tiempo de entrega: Guayaquil 1-2 días hábiles, otras ciudades 2-5 días hábiles desde la confirmación del pago. El costo de envío se calcula en el checkout según ciudad de destino y se muestra antes de pagar. Envío gratis aplica solo en promociones específicas detalladas en la web. IMW no se responsabiliza por retrasos causados por el courier, fuerza mayor o dirección incorrecta proporcionada por el cliente.",
+    body: "Realizamos envíos a todo Ecuador continental a través de Servientrega. Tiempo de entrega: Guayaquil 1-2 días hábiles, otras ciudades 2-5 días hábiles desde la confirmación del pago. El costo de envío se calcula en el checkout según ciudad de destino y se muestra antes de pagar. Envío gratis aplica solo en promociones específicas detalladas en la web. MillyStore no se responsabiliza por retrasos causados por el courier, fuerza mayor o dirección incorrecta proporcionada por el cliente.",
   },
   {
     number: "06",
     title: "Cambios y Devoluciones",
-    body: "Tienes 5 días calendario desde que recibes el producto para solicitar cambio por tamaño (ml), modelo o por defecto de fabricación, según la Ley de Defensa del Consumidor. El producto debe estar sin uso, con etiquetas originales, en empaque original y sin olores. No aplica para productos abiertos o usados por higiene. El cliente asume el costo de envío por cambio, salvo que el error sea de iMW. No se realizan devoluciones de dinero — solo cambios o nota de crédito. Si recibiste un producto defectuoso o diferente al pedido, asumimos todos los costos; repórtalo en máximo 48 horas desde la entrega.",
+    body: "Tienes 5 días calendario desde que recibes el producto para solicitar cambio por talla, modelo o por defecto de fabricación, según la Ley de Defensa del Consumidor. El producto debe estar sin uso, con etiquetas originales, en empaque original y sin signos de uso. No aplica para productos abiertos, usados o higiénicos. El cliente asume el costo de envío por cambio, salvo que el error sea de MillyStore. No se realizan devoluciones de dinero — solo cambios o nota de crédito. Si recibiste un producto defectuoso o diferente al pedido, asumimos todos los costos; repórtalo en máximo 48 horas desde la entrega.",
   },
   {
     number: "07",
@@ -44,12 +44,12 @@ const sections = [
   {
     number: "08",
     title: "Propiedad Intelectual",
-    body: "Todo el contenido de iMW — logos, textos, imágenes y diseños — es propiedad de iMW. Queda prohibida su reproducción total o parcial sin autorización escrita.",
+    body: "Todo el contenido de MillyStore — logos, textos, imágenes y diseños — es propiedad de MillyStore. Queda prohibida su reproducción total o parcial sin autorización escrita.",
   },
   {
     number: "09",
     title: "Responsabilidad",
-    body: "iMW no se hace responsable por el mal uso que el cliente dé a los productos. No garantizamos que el sitio esté libre de errores; si encuentras uno, repórtalo por WhatsApp. No nos responsabilizamos por links a sitios de terceros.",
+    body: "MillyStore no se hace responsable por el mal uso que el cliente dé a los productos. No garantizamos que el sitio esté libre de errores; si encuentras uno, repórtalo por WhatsApp. No nos responsabilizamos por links a sitios de terceros.",
   },
   {
     number: "10",
@@ -64,7 +64,7 @@ const sections = [
   {
     number: "12",
     title: "Modificaciones",
-    body: "iMW se reserva el derecho de modificar estos Términos y Condiciones en cualquier momento. Los cambios aplican desde su publicación en la web. Te recomendamos revisarlos antes de cada compra.",
+    body: "MillyStore se reserva el derecho de modificar estos Términos y Condiciones en cualquier momento. Los cambios aplican desde su publicación en la web. Te recomendamos revisarlos antes de cada compra.",
   },
   {
     number: "13",
@@ -432,7 +432,7 @@ const TerminosCondiciones: React.FC = () => {
               TÉRMINOS Y<br /><span>CONDICIONES</span>
             </h1>
             <p className="tc-subtitle">
-              Al realizar una compra en iMW aceptas estos términos en su totalidad. Te recomendamos leerlos antes de cada pedido.
+              Al realizar una compra en MillyStore aceptas estos términos en su totalidad. Te recomendamos leerlos antes de cada pedido.
             </p>
             <p className="tc-date">Última actualización: 01 de Octubre de 2026</p>
             <div className="tc-divider" />
@@ -462,13 +462,13 @@ const TerminosCondiciones: React.FC = () => {
                     <p className="tc-contact-desc">
                       Dudas sobre estos términos o para iniciar un cambio / garantía.
                     </p>
-                    <a href="https://wa.me/593968514889" target="_blank" rel="noreferrer" className="tc-btn">
-                      0968514889
+                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="tc-btn">
+                      0985850543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0968514889</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
                   </div>
                 </div>
               </div>
@@ -490,12 +490,12 @@ const TerminosCondiciones: React.FC = () => {
 
           {/* CONSENT NOTE */}
           <div className="tc-consent">
-            Al usar <strong>iMW</strong> y marcar la casilla <strong>"Acepto los Términos y Condiciones"</strong> en el checkout, confirmas que leíste y estás de acuerdo con este documento. Conforme a la <strong>Ley de Comercio Electrónico y Ley de Defensa del Consumidor de Ecuador</strong>.
+            Al usar <strong>MillyStore</strong> y marcar la casilla <strong>"Acepto los Términos y Condiciones"</strong> en el checkout, confirmas que leíste y estás de acuerdo con este documento. Conforme a la <strong>Ley de Comercio Electrónico y Ley de Defensa del Consumidor de Ecuador</strong>.
           </div>
 
           {/* FOOTER */}
           <div className="tc-footer">
-            <p>Gracias por confiar en iMW. Tu satisfacción es nuestra prioridad.</p>
+            <p>Gracias por confiar en MillyStore. Tu satisfacción es nuestra prioridad.</p>
             <Link href="/">← Volver al inicio</Link>
           </div>
         </div>

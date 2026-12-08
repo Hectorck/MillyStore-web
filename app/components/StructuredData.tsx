@@ -28,7 +28,7 @@ export function StructuredData() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "Customer Service",
-      telephone: "+593-968-514-889",
+      telephone: "+593-985-850-543",
     },
   };
 
@@ -62,7 +62,7 @@ export function StructuredData() {
       postalCode: "090XXX",
       addressCountry: "EC",
     },
-    telephone: "+593-968-514-889",
+    telephone: "+593-985-850-543",
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],

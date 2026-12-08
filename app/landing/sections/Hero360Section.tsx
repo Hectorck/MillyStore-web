@@ -26,7 +26,7 @@ export default function Hero360Section({
   primaryButtonText = "ENSAMBLES",
   secondaryButtonText = "ASESORAMIENTO",
   primaryButtonLink = "/products-by-category?cat=1775935501638&sub=1775935523162",
-  secondaryButtonLink = "https://wa.me/593962873167?text=Hola%20quiero%20asesoramiento%20para%20mi%20PC",
+  secondaryButtonLink = "https://wa.me/593985850543?text=Hola%20quiero%20asesoramiento",
   backgroundImage = "/banner_img.jpeg",
   images = [
     "/img_1.png",

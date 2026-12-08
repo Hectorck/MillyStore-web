@@ -496,7 +496,7 @@ const Contacto: React.FC = () => {
 
           <div className="ct-badge">
             <div className="ct-badge-dot" />
-            iMW · Ecuador
+            MillyStore · -Ecuador
           </div>
 
           <h1 className="ct-title">
@@ -516,7 +516,7 @@ const Contacto: React.FC = () => {
 
           {/* WHATSAPP — featured */}
           <a
-            href="https://wa.me/593968514889"
+            href="https://wa.me/593985850543"
             target="_blank"
             rel="noreferrer"
             className="ct-card ct-card-wa"
@@ -531,7 +531,7 @@ const Contacto: React.FC = () => {
               </div>
 
               <div className="ct-card-label" style={{ marginBottom: 8 }}>WhatsApp directo</div>
-              <div className="ct-card-value-lg">0968514889</div>
+              <div className="ct-card-value-lg">0985850543</div>
               <p className="ct-card-sub" style={{ marginTop: 10 }}>
                 La forma más rápida de contactarnos.<br />
                 <strong>Respuesta en minutos</strong> durante horario de atención.
@@ -552,8 +552,43 @@ const Contacto: React.FC = () => {
             </div>
           </a>
 
-          {/* HORARIO */}
+          {/* CORREO ELECTRÓNICO */}
           <div className="ct-card" style={{ animationDelay: "0.12s" }}>
+            <div className="ct-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+            <div className="ct-card-label">Correo electrónico</div>
+            <div className="ct-card-value" style={{ fontSize: "20px", wordBreak: "break-all" }}>elopez26112003@gmail.com</div>
+            <p className="ct-card-sub" style={{ marginTop: 4 }}>
+              Para consultas, pedidos especiales o cualquier duda.
+            </p>
+            <div style={{ display: "flex", gap: 10, marginTop: "auto", flexWrap: "wrap" }}>
+              <a href="mailto:elopez26112003@gmail.com" className="ct-cta" style={{ padding: "10px 18px", fontSize: "11px" }}>
+                Escribir correo
+                <span aria-hidden="true">→</span>
+              </a>
+              <button
+                type="button"
+                className="ct-copy-btn"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText("elopez26112003@gmail.com");
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    // Portapapeles no disponible
+                  }
+                }}
+              >
+                {copied ? "Copiado ✓" : "Copiar"}
+              </button>
+            </div>
+          </div>
+
+          {/* HORARIO */}
+          <div className="ct-card" style={{ animationDelay: "0.19s" }}>
             <div className="ct-icon-wrap">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
@@ -595,33 +630,24 @@ const Contacto: React.FC = () => {
 
             <div style={{ marginTop: 4 }}>
               <a
-                href="https://www.instagram.com/imw_ec/"
+                href="https://www.instagram.com/milly.store_ec/"
                 target="_blank"
                 rel="noreferrer"
                 className="ct-social-link"
               >
                 <span className="ct-social-platform">Instagram</span>
-                <span className="ct-social-handle">@imw_ec</span>
+                <span className="ct-social-handle">@milly.store_ec</span>
                 <span className="ct-social-arrow">→</span>
               </a>
+
               <a
-                href="https://www.facebook.com/imwec/"
-                target="_blank"
-                rel="noreferrer"
-                className="ct-social-link"
-              >
-                <span className="ct-social-platform">Facebook</span>
-                <span className="ct-social-handle">iMW</span>
-                <span className="ct-social-arrow">→</span>
-              </a>
-              <a
-                href="https://www.tiktok.com/@imw2026"
+                href="https://www.tiktok.com/@milly.store_ec"
                 target="_blank"
                 rel="noreferrer"
                 className="ct-social-link"
               >
                 <span className="ct-social-platform">TikTok</span>
-                <span className="ct-social-handle">@imw_ec</span>
+                <span className="ct-social-handle">@milly.store_ec</span>
                 <span className="ct-social-arrow">→</span>
               </a>
             </div>
@@ -639,7 +665,7 @@ const Contacto: React.FC = () => {
               </svg>
             </div>
             <div className="ct-card-label">Ubicación</div>
-            <div className="ct-card-value" style={{ fontSize: "22px" }}>Guayaquil, Ecuador</div>
+            <div className="ct-card-value" style={{ fontSize: "22px" }}>Cariamanga, Loja, Ecuador</div>
             <div className="ct-tag">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -655,7 +681,7 @@ const Contacto: React.FC = () => {
 
         {/* ── FOOTER ── */}
         <div className="ct-footer">
-          <p>© {new Date().getFullYear()} iMW. Todos los derechos reservados.</p>
+          <p>© {new Date().getFullYear()} Milly Store. Todos los derechos reservados.</p>
           <Link href="/">← Volver al inicio</Link>
         </div>
 

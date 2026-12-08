@@ -288,7 +288,7 @@ function GalleryCard({
         className="w-full relative overflow-hidden  transition-all duration-300"
         style={{
           aspectRatio: "1 / 1",
-          background: "var(--card)",
+          background: "#ffffff",
           borderColor: hovered ? "var(--accent, #AAA396)" : "var(--border, #CEC1A8)",
           boxShadow: hovered
             ? "0 8px 32px 0 rgba(88,71,56,0.18)"

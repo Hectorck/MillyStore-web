@@ -14,7 +14,7 @@ const sections = [
   {
     number: "02",
     title: "Costo de Envío",
-    body: "El costo de envío se calcula en el checkout según ciudad de destino y se muestra antes de pagar. Aceptamos transferencia bancaria o pago coordinado por WhatsApp. El valor final — incluyendo envío — se muestra antes de confirmar la compra. Promociones de envío gratis aplican únicamente cuando se indique expresamente en el sitio web o campañas oficiales de iMW.",
+    body: "El costo de envío se calcula en el checkout según ciudad de destino y se muestra antes de pagar. Aceptamos transferencia bancaria o pago coordinado por WhatsApp. El valor final — incluyendo envío — se muestra antes de confirmar la compra. Promociones de envío gratis aplican únicamente cuando se indique expresamente en el sitio web o campañas oficiales de MillyStore.",
   },
   {
     number: "03",
@@ -25,7 +25,7 @@ const sections = [
   {
     number: "04",
     title: "Proceso de Despacho",
-    body: "Una vez aprobado tu pago recibirás un correo de confirmación de pedido. Cuando tu pedido sea despachado, recibirás un segundo correo con el número de guía para rastreo. Es responsabilidad del cliente proporcionar una dirección correcta y completa — iMW no se responsabiliza por retrasos o pérdidas por dirección incorrecta.",
+    body: "Una vez aprobado tu pago recibirás un correo de confirmación de pedido. Cuando tu pedido sea despachado, recibirás un segundo correo con el número de guía para rastreo. Es responsabilidad del cliente proporcionar una dirección correcta y completa — MillyStore no se responsabiliza por retrasos o pérdidas por dirección incorrecta.",
   },
   {
     number: "05",
@@ -35,12 +35,12 @@ const sections = [
   {
     number: "06",
     title: "Retrasos",
-    body: "iMW no se responsabiliza por retrasos ocasionados por el courier, eventos de fuerza mayor, feriados, desastres naturales, o problemas de orden público que impidan la entrega en el tiempo estimado.",
+    body: "MillyStore no se responsabiliza por retrasos ocasionados por el courier, eventos de fuerza mayor, feriados, desastres naturales, o problemas de orden público que impidan la entrega en el tiempo estimado.",
   },
   {
     number: "07",
     title: "Retiro en Bodega",
-    body: "iMW es una tienda 100% virtual. No contamos con tienda física ni opción de retiro en bodega. Todos los pedidos se envían por courier a la dirección que indiques en el checkout.",
+    body: "MillyStore es una tienda 100% virtual. No contamos con tienda física ni opción de retiro en bodega. Todos los pedidos se envían por courier a la dirección que indiques en el checkout.",
   },
   {
     number: "08",
@@ -526,13 +526,13 @@ const PoliticasEnvio: React.FC = () => {
                     <p className="env-contact-desc">
                       Consultas sobre tu envío — escríbenos con tu número de pedido.
                     </p>
-                    <a href="https://wa.me/593968514889" target="_blank" rel="noreferrer" className="env-btn">
-                      0968514889
+                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="env-btn">
+                      0985850543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: isLight ? "#64748b" : "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: isLight ? "#64748b" : "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0968514889</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
                   </div>
                 </div>
               </div>
@@ -568,8 +568,8 @@ const PoliticasEnvio: React.FC = () => {
 
           {/* NOTA FINAL */}
           <div className="env-consent">
-            <strong>iMW</strong> — Tienda online de perfumes · Domicilio: Ecuador.<br />
-            Los tiempos de entrega son estimados y pueden variar por factores externos al control de iMW.
+            <strong>MillyStore</strong> — Tienda online de moda europea · Domicilio: Ecuador.<br />
+            Los tiempos de entrega son estimados y pueden variar por factores externos al control de MillyStore.
           </div>
 
           {/* FOOTER */}
