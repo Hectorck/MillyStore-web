@@ -516,7 +516,7 @@ const Contacto: React.FC = () => {
 
           {/* WHATSAPP — featured */}
           <a
-            href="https://wa.me/593985850543"
+            href="https://wa.me/593985840543"
             target="_blank"
             rel="noreferrer"
             className="ct-card ct-card-wa"
@@ -531,7 +531,7 @@ const Contacto: React.FC = () => {
               </div>
 
               <div className="ct-card-label" style={{ marginBottom: 8 }}>WhatsApp directo</div>
-              <div className="ct-card-value-lg">0985850543</div>
+              <div className="ct-card-value-lg">0985840543</div>
               <p className="ct-card-sub" style={{ marginTop: 10 }}>
                 La forma más rápida de contactarnos.<br />
                 <strong>Respuesta en minutos</strong> durante horario de atención.

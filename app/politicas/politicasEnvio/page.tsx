@@ -526,13 +526,13 @@ const PoliticasEnvio: React.FC = () => {
                     <p className="env-contact-desc">
                       Consultas sobre tu envío — escríbenos con tu número de pedido.
                     </p>
-                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="env-btn">
-                      0985850543
+                    <a href="https://wa.me/593985840543" target="_blank" rel="noreferrer" className="env-btn">
+                      0985840543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: isLight ? "#64748b" : "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: isLight ? "#64748b" : "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985840543</div>
                   </div>
                 </div>
               </div>

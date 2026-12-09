@@ -68,8 +68,8 @@ const IconTruck = () => (
 
 /* ---------------- Datos del negocio ---------------- */
 
-const WHATSAPP_NUMBER = "593985850543"; // solo números, con código de país, sin '+' ni espacios
-const WHATSAPP_DISPLAY = "0985850543"; // como se muestra al usuario
+const WHATSAPP_NUMBER = "593985840543"; // solo números, con código de país, sin '+' ni espacios
+const WHATSAPP_DISPLAY = "0985840543"; // como se muestra al usuario
 const INSTAGRAM_URL = "https://www.instagram.com/milly.store_ec/";
 const TIKTOK_URL = "https://www.tiktok.com/@milly.store_ec";
 const DEV_INSTAGRAM_URL = "https://www.instagram.com/hector.cobena/";

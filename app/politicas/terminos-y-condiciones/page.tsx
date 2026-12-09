@@ -9,7 +9,7 @@ const sections = [
   {
     number: "01",
     title: "Datos de la Empresa",
-    body: "MillyStore. Tienda online de moda europea. Domicilio: Ecuador. WhatsApp: 0985850543. Horario de atención: Lunes a Viernes de 9:00 a 18:00.",
+    body: "MillyStore. Tienda online de moda europea. Domicilio: Ecuador. WhatsApp: 0985840543. Horario de atención: Lunes a Viernes de 9:00 a 18:00.",
   },
   {
     number: "02",
@@ -462,13 +462,13 @@ const TerminosCondiciones: React.FC = () => {
                     <p className="tc-contact-desc">
                       Dudas sobre estos términos o para iniciar un cambio / garantía.
                     </p>
-                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="tc-btn">
-                      0985850543
+                    <a href="https://wa.me/593985840543" target="_blank" rel="noreferrer" className="tc-btn">
+                      0985840543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985840543</div>
                   </div>
                 </div>
               </div>

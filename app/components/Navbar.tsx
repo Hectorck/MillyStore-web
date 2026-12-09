@@ -270,7 +270,7 @@ export const Navbar = () => {
     "🌐 Tienda Online - NO LOCAL 🏢❌",
     "👗 Moda europea para mujer, hombre y niños",
     "🚚 Envíos inmediatos a todo Ecuador",
-    "📲 Whatsapp 0985850543",
+    "📲 Whatsapp 0985840543",
   ];
 
   // Logo paths - AGREGA TUS LOGOS AQUÍ

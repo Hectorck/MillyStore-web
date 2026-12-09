@@ -8,7 +8,7 @@ const sections = [
   {
     number: "01",
     title: "Responsable del Tratamiento de Datos",
-    body: "MillyStore. Tienda online de moda europea. Domiciliada en Ecuador. WhatsApp: 0985850543.",
+    body: "MillyStore. Tienda online de moda europea. Domiciliada en Ecuador. WhatsApp: 0985840543.",
   },
   {
     number: "02",
@@ -23,7 +23,7 @@ const sections = [
   {
     number: "04",
     title: "Pedidos por WhatsApp",
-    body: "Al escribirnos al 0985850543, nos autorizas a usar tu número, nombre y el contenido del chat únicamente para: cotizar y procesar tu pedido, enviarte el estado de tu compra y guía de envío, y darte soporte post-venta. No usaremos tu número para publicidad sin tu consentimiento. Puedes pedir que eliminemos la conversación cuando quieras.",
+    body: "Al escribirnos al 0985840543, nos autorizas a usar tu número, nombre y el contenido del chat únicamente para: cotizar y procesar tu pedido, enviarte el estado de tu compra y guía de envío, y darte soporte post-venta. No usaremos tu número para publicidad sin tu consentimiento. Puedes pedir que eliminemos la conversación cuando quieras.",
   },
   {
     number: "05",
@@ -33,7 +33,7 @@ const sections = [
   {
     number: "06",
     title: "Tus Derechos ARCO",
-    body: "Tienes derecho a: Acceso (saber qué datos tenemos tuyos), Rectificación (corregir datos incorrectos), Cancelación (eliminar tu cuenta y datos) y Oposición (que no usemos tus datos para marketing). Escríbenos por WhatsApp al 0985850543 con tu cédula y solicitud. Responderemos dentro de los plazos establecidos por la normativa ecuatoriana.",
+    body: "Tienes derecho a: Acceso (saber qué datos tenemos tuyos), Rectificación (corregir datos incorrectos), Cancelación (eliminar tu cuenta y datos) y Oposición (que no usemos tus datos para marketing). Escríbenos por WhatsApp al 0985840543 con tu cédula y solicitud. Responderemos dentro de los plazos establecidos por la normativa ecuatoriana.",
   },
   {
     number: "07",
@@ -460,13 +460,13 @@ const PoliticaPrivacidad: React.FC = () => {
                     <p className="pp-contact-desc">
                       Escríbenos para cualquier consulta sobre privacidad o ejercer tus derechos ARCO.
                     </p>
-                    <a href="https://wa.me/593985850543" target="_blank" rel="noreferrer" className="pp-btn">
-                      0985850543
+                    <a href="https://wa.me/593985840543" target="_blank" rel="noreferrer" className="pp-btn">
+                      0985840543
                     </a>
                   </div>
                   <div style={{ fontSize: "12px", color: "#3a3750", textAlign: "right", lineHeight: 1.8 }}>
                     <div style={{ color: "#5a5570", marginBottom: 4 }}>WhatsApp</div>
-                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985850543</div>
+                    <div style={{ color: "#dcb432", fontWeight: 600 }}>0985840543</div>
                   </div>
                 </div>
               </div>
