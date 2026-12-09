@@ -30,7 +30,7 @@ function buildTransferenciaEmailText(orden: any, tipo: "cliente" | "dueño", sit
     text += `DATOS DE ENVÍO\n`;
     text += `Nombre: ${orden.datosCliente?.nombre || "N/A"}\n`;
     text += `Provincia: ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}\n`;
-    text += `Zona: ${orden.datosEnvio?.zona || "N/A"}\n`;
+    text += `Ciudad: ${orden.datosEnvio?.zona || "N/A"}\n`;
     text += `Dirección: ${orden.datosEnvio?.direccion || "N/A"}\n\n`;
   } else {
     text += `DATOS DEL CLIENTE\n`;
@@ -39,7 +39,7 @@ function buildTransferenciaEmailText(orden: any, tipo: "cliente" | "dueño", sit
     text += `Teléfono: ${orden.datosCliente?.telefono || "N/A"}\n`;
     text += `Email: ${orden.datosCliente?.email || "N/A"}\n`;
     text += `Provincia: ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}\n`;
-    text += `Zona: ${orden.datosEnvio?.zona || "N/A"}\n`;
+    text += `Ciudad: ${orden.datosEnvio?.zona || "N/A"}\n`;
     text += `Dirección: ${orden.datosEnvio?.direccion || "N/A"}\n\n`;
   }
 
@@ -132,7 +132,7 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
               <div style="background:#fdf2f8;border-radius:12px;padding:20px;border:1px solid #fbcfe8;">
                 <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
                 <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Provincia:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
-                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Zona:</strong> ${orden.datosEnvio?.zona || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.zona || "N/A"}</p>
                 <p style="margin:0;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
               </div>
             </td>
@@ -150,7 +150,7 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
                 <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Teléfono:</strong> ${orden.datosCliente?.telefono || "N/A"}</p>
                 <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Email:</strong> ${orden.datosCliente?.email || "N/A"}</p>
                 <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Provincia:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
-                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Zona:</strong> ${orden.datosEnvio?.zona || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.zona || "N/A"}</p>
                 <p style="margin:0;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
               </div>
             </td>

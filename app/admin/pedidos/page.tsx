@@ -366,7 +366,7 @@ export default function PedidosAdminPage() {
 							</p>
 							{orden.datosEnvio.zona && (
 								<p className="text-xs text-slate-600 dark:text-slate-300">
-									<strong>Zona:</strong> {orden.datosEnvio.zona}
+									<strong>Ciudad:</strong> {orden.datosEnvio.zona}
 								</p>
 							)}
 							<p className="text-xs text-slate-600 dark:text-slate-300">

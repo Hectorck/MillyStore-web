@@ -661,7 +661,7 @@ export default function TransferenciaModal({
       return;
     }
     if (!formData.zona.trim()) {
-      setError("La zona es requerida");
+      setError("La ciudad es requerida");
       return;
     }
     if (!formData.direccion.trim()) {
@@ -1031,7 +1031,7 @@ export default function TransferenciaModal({
                     />
                   </div>
                   <div>
-                    <label className={labelCls}>Zona *</label>
+                    <label className={labelCls}>Ciudad *</label>
                     <input
                       type="text"
                       required
