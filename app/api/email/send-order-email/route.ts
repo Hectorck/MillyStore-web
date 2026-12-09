@@ -10,6 +10,9 @@ import { getSnapshotPricing } from "../../../lib/pricing";
  */
 
 function buildOrderEmailHTML(orden: any): string {
+  const siteName = process.env.SITE_NAME || "MillyStore";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+
   return `
 <!DOCTYPE html>
 <html>
@@ -17,16 +20,16 @@ function buildOrderEmailHTML(orden: any): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
 </head>
-<body style="font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fafafa;margin:0;padding:20px;line-height:1.6;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;">
     <tr>
       <td>
-        <!-- Header con gradiente púrpura -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);border-radius:12px 12px 0 0;">
+        <!-- Header con gradiente rosa moderno -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%);border-radius:16px 16px 0 0;">
           <tr>
-            <td style="padding:32px;text-align:center;color:white;">
-              <h1 style="margin:0 0 8px;font-size:28px;font-weight:bold;">🛍️ IMW</h1>
-              <p style="margin:0;font-size:14px;opacity:0.9;">Tu orden ha sido recibida</p>
+            <td style="padding:40px 32px;text-align:center;color:white;">
+              <h1 style="margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:-0.5px;">🛍️ ${siteName}</h1>
+              <p style="margin:0;font-size:15px;opacity:0.95;font-weight:500;">Tu orden ha sido recibida</p>
             </td>
           </tr>
         </table>
@@ -118,7 +121,7 @@ function buildOrderEmailHTML(orden: any): string {
                   <strong>Presenta:</strong> Este número de orden <strong>${orden.orderId}</strong> o tu documento
                 </p>
                 <p style="margin:12px 0 0;font-size:13px;color:#92400e;">
-                  Para seguimiento: <a href="${process.env.NEXT_PUBLIC_DOMAIN || "https://imw.com"}/home/ordenes" style="color:#6d28d9;font-weight:bold;text-decoration:none;">Ver mis órdenes</a>
+                  Para seguimiento: <a href="${domain}/home/ordenes" style="color:#be185d;font-weight:bold;text-decoration:none;">Ver mis órdenes</a>
                 </p>
               </div>
             </td>
@@ -127,9 +130,12 @@ function buildOrderEmailHTML(orden: any): string {
 
         <!-- Footer -->
         <tr>
-          <td style="background:#f9fafb;padding:20px 36px;text-align:center;border-top:1px solid #e5e7eb;border-radius:0 0 12px 12px;">
-            <p style="margin:0 0 8px;font-size:12px;color:#9ca3af;">Este correo fue enviado automáticamente por IMW</p>
-            <p style="margin:0;font-size:11px;color:#d1d5db;">© ${new Date().getFullYear()} IMW. Todos los derechos reservados.</p>
+          <td style="background:#fdf2f8;padding:24px 32px;text-align:center;border-top:1px solid #fbcfe8;border-radius:0 0 16px 16px;">
+            <p style="margin:0 0 10px;font-size:13px;color:#831843;">Este correo fue enviado automáticamente por ${siteName}</p>
+            <p style="margin:0;font-size:12px;color:#9ca3af;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+            <p style="margin:12px 0 0;font-size:12px;color:#9ca3af;">
+              <a href="${domain}" style="color:#be185d;text-decoration:none;font-weight:600;">Visitar ${siteName}</a>
+            </p>
           </td>
         </tr>
       </td>
@@ -163,15 +169,15 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(resendApiKey);
 
-    const emailFrom = process.env.EMAIL_FROM || "pedidos@imw.com";
-    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@imw.com";
-    const siteName = process.env.SITE_NAME || "IMW";
+    const emailFrom = process.env.EMAIL_FROM || "pedidos@millystore.com";
+    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@millystore.com";
+    const siteName = process.env.SITE_NAME || "MillyStore";
 
     // Enviar email con Resend
     const emailResponse = await resend.emails.send({
       from: emailFrom,
       to: email.trim(),
-      subject: `Tu pedido ${orden.orderId} ha sido recibido — ${siteName}`,
+      subject: `Tu pedido #${orden.orderId} ha sido recibido — ${siteName}`,
       html: buildOrderEmailHTML(orden),
       replyTo: emailReplyTo,
     });

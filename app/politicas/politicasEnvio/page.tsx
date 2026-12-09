@@ -19,7 +19,7 @@ const sections = [
   {
     number: "03",
     title: "Tiempos de Entrega",
-    body: "Guayaquil: 1 a 2 días hábiles desde la confirmación del pago. Otras ciudades principales: 2 a 5 días hábiles. Ciudades secundarias: 3 a 7 días hábiles. Los tiempos se cuentan desde que se confirma el pago. Pedidos realizados en fines de semana o feriados se procesan el siguiente día hábil.",
+    body: "Loja: 1 a 2 días hábiles desde la confirmación del pago. Otras ciudades principales: 2 a 5 días hábiles. Ciudades secundarias: 3 a 7 días hábiles. Los tiempos se cuentan desde que se confirma el pago. Pedidos realizados en fines de semana o feriados se procesan el siguiente día hábil.",
     hasTable: true,
   },
   {

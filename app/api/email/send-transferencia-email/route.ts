@@ -18,25 +18,26 @@ function getProxyImageUrl(url: string): string {
 
 function buildTransferenciaEmailText(orden: any, tipo: "cliente" | "dueño", siteName: string): string {
   const isCliente = tipo === "cliente";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
 
   let text = `${siteName}\n`;
-  text += `${isCliente ? "Confirmacion de tu pedido" : "Nuevo pedido recibido"}\n\n`;
-  text += `Numero de orden: ${orden.orderId || "N/A"}\n`;
-  text += `Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES") : "N/A"}\n`;
-  text += `Estado: Esperando confirmacion de pago\n\n`;
+  text += `${isCliente ? "Confirmación de tu pedido" : "Nuevo pedido recibido"}\n\n`;
+  text += `Número de orden: ${orden.orderId || "N/A"}\n`;
+  text += `Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : "N/A"}\n`;
+  text += `Estado: Esperando confirmación de pago\n\n`;
 
   if (isCliente) {
-    text += `DATOS DE ENVIO\n`;
+    text += `DATOS DE ENVÍO\n`;
     text += `Nombre: ${orden.datosCliente?.nombre || "N/A"}\n`;
     text += `Ciudad: ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}\n`;
-    text += `Direccion: ${orden.datosEnvio?.direccion || "N/A"}\n\n`;
+    text += `Dirección: ${orden.datosEnvio?.direccion || "N/A"}\n\n`;
   } else {
     text += `DATOS DEL CLIENTE\n`;
     text += `Nombre: ${orden.datosCliente?.nombre || "N/A"}\n`;
-    text += `Cedula/RUC: ${orden.datosCliente?.cedulaRuc || "N/A"}\n`;
-    text += `Telefono: ${orden.datosCliente?.telefono || "N/A"}\n`;
+    text += `Cédula/RUC: ${orden.datosCliente?.cedulaRuc || "N/A"}\n`;
+    text += `Teléfono: ${orden.datosCliente?.telefono || "N/A"}\n`;
     text += `Email: ${orden.datosCliente?.email || "N/A"}\n`;
-    text += `Direccion: ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}\n\n`;
+    text += `Dirección: ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}\n\n`;
   }
 
   if (!isCliente && orden.evidenciaTransferencia) {
@@ -58,30 +59,32 @@ function buildTransferenciaEmailText(orden: any, tipo: "cliente" | "dueño", sit
 
   text += `\nTOTALES\n`;
   text += `Subtotal productos: $${((orden.total || 0) - (orden.datosEnvio?.costoEnvio || 0)).toFixed(2)}\n`;
-  text += `Costo de envio (${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}): $${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}\n`;
+  text += `Costo de envío (${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}): $${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}\n`;
   text += `Total a pagar: $${(orden.total || 0).toFixed(2)}\n\n`;
 
   if (isCliente) {
-    text += `INFORMACION IMPORTANTE\n`;
-    text += `Tu pedido esta siendo procesado. Te notificaremos cuando este confirmado.\n`;
-    text += `Tiempo estimado: 1-2 horas habiles\n\n`;
+    text += `INFORMACIÓN IMPORTANTE\n`;
+    text += `Tu pedido está siendo procesado. Te notificaremos cuando esté confirmado.\n`;
+    text += `Tiempo estimado: 1-2 horas hábiles\n\n`;
   } else {
-    text += `ACCION REQUERIDA\n`;
-    text += `Revisa el comprobante de pago y confirma el pedido desde el panel de administracion.\n`;
-    text += `Ver en panel: ${process.env.NEXT_PUBLIC_DOMAIN || "https://tecnothings.com"}/admin/pedidos\n\n`;
+    text += `ACCIÓN REQUERIDA\n`;
+    text += `Revisa el comprobante de pago y confirma el pedido desde el panel de administración.\n`;
+    text += `Ver en panel: ${domain}/admin/pedidos\n\n`;
   }
 
-  text += `Este correo fue enviado automaticamente por ${siteName}\n`;
-  text += `© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.`;
+  text += `Este correo fue enviado automáticamente por ${siteName}\n`;
+  text += `© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.\n`;
+  text += `Visítanos en: ${domain}`;
 
   return text;
 }
 
 function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): string {
   const isCliente = tipo === "cliente";
-  const emailTo = isCliente ? orden.datosCliente?.email : process.env.OWNER_EMAIL || "dueño@imw.com";
-  const siteName = process.env.SITE_NAME || "IMW";
-  
+  const emailTo = isCliente ? orden.datosCliente?.email : process.env.OWNER_EMAIL || "dueño@millystore.com";
+  const siteName = process.env.SITE_NAME || "MillyStore";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+
   return `
 <!DOCTYPE html>
 <html>
@@ -89,16 +92,16 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
 </head>
-<body style="font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fafafa;margin:0;padding:20px;line-height:1.6;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;">
     <tr>
       <td>
-        <!-- Header con gradiente púrpura -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);border-radius:12px 12px 0 0;">
+        <!-- Header con gradiente moderno -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%);border-radius:16px 16px 0 0;">
           <tr>
-            <td style="padding:32px;text-align:center;color:white;">
-              <h1 style="margin:0 0 8px;font-size:28px;font-weight:bold;">${siteName}</h1>
-              <p style="margin:0;font-size:14px;opacity:0.9;">${isCliente ? "Confirmacion de tu pedido" : "Nuevo pedido recibido"}</p>
+            <td style="padding:40px 32px;text-align:center;color:white;">
+              <h1 style="margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:-0.5px;">${siteName}</h1>
+              <p style="margin:0;font-size:15px;opacity:0.95;font-weight:500;">${isCliente ? "Confirmación de tu pedido" : "Nuevo pedido recibido"}</p>
             </td>
           </tr>
         </table>
@@ -106,12 +109,12 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Número de orden y estado -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:24px 36px;">
-              <div style="background:#f0f9ff;border-left:4px solid #6d28d9;padding:16px;border-radius:4px;">
-                <p style="margin:0 0 4px;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:0.5px;font-weight:bold;">Numero de orden</p>
-                <p style="margin:0;font-size:24px;font-weight:bold;color:#6d28d9;">${orden.orderId || "N/A"}</p>
-                <p style="margin:8px 0 0;font-size:13px;color:#666;">Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES") : "N/A"}</p>
-                <p style="margin:4px 0 0;font-size:13px;color:#f59e0b;font-weight:bold;">Estado: Esperando confirmacion de pago</p>
+            <td style="padding:28px 32px;">
+              <div style="background:linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);border-left:5px solid #ec4899;padding:20px;border-radius:8px;">
+                <p style="margin:0 0 6px;font-size:11px;color:#831843;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Número de orden</p>
+                <p style="margin:0;font-size:28px;font-weight:700;color:#be185d;">${orden.orderId || "N/A"}</p>
+                <p style="margin:10px 0 0;font-size:14px;color:#831843;">Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : "N/A"}</p>
+                <p style="margin:6px 0 0;font-size:14px;color:#db2777;font-weight:600;">Estado: Esperando confirmación de pago</p>
               </div>
             </td>
           </tr>
@@ -121,12 +124,12 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Datos del cliente -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Datos de envio</h2>
-              <div style="background:#f9fafb;border-radius:8px;padding:16px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
-                <p style="margin:0;font-size:14px;color:#374151;"><strong>Direccion:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Datos de envío</h2>
+              <div style="background:#fdf2f8;border-radius:12px;padding:20px;border:1px solid #fbcfe8;">
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
+                <p style="margin:0;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
               </div>
             </td>
           </tr>
@@ -135,14 +138,14 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Datos del cliente (para el dueño) -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Datos del cliente</h2>
-              <div style="background:#f9fafb;border-radius:8px;padding:16px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Cedula/RUC:</strong> ${orden.datosCliente?.cedulaRuc || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Telefono:</strong> ${orden.datosCliente?.telefono || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Email:</strong> ${orden.datosCliente?.email || "N/A"}</p>
-                <p style="margin:0;font-size:14px;color:#374151;"><strong>Direccion:</strong> ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Datos del cliente</h2>
+              <div style="background:#fdf2f8;border-radius:12px;padding:20px;border:1px solid #fbcfe8;">
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Cédula/RUC:</strong> ${orden.datosCliente?.cedulaRuc || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Teléfono:</strong> ${orden.datosCliente?.telefono || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Email:</strong> ${orden.datosCliente?.email || "N/A"}</p>
+                <p style="margin:0;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
               </div>
             </td>
           </tr>
@@ -153,14 +156,14 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Evidencia de transferencia (solo para dueño) -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Comprobante de pago</h2>
-              <div style="background:#faf5ff;border-radius:8px;padding:16px;border:1px solid #d8b4fe;text-align:center;">
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Comprobante de pago</h2>
+              <div style="background:#fdf4ff;border-radius:12px;padding:20px;border:1px solid #e9d5ff;text-align:center;">
                 <a href="${orden.evidenciaTransferencia}" target="_blank" style="display:inline-block;">
-                  <img src="${orden.evidenciaTransferencia}" alt="Comprobante de pago" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #d8b4fe;">
+                  <img src="${orden.evidenciaTransferencia}" alt="Comprobante de pago" style="max-width:100%;height:auto;border-radius:12px;border:2px solid #e9d5ff;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
                 </a>
-                <p style="margin:8px 0 0;font-size:13px;color:#7c3aed;">
-                  <a href="${orden.evidenciaTransferencia}" target="_blank" style="color:#7c3aed;text-decoration:underline;">Ver comprobante completo</a>
+                <p style="margin:12px 0 0;font-size:14px;color:#9333ea;">
+                  <a href="${orden.evidenciaTransferencia}" target="_blank" style="color:#9333ea;text-decoration:underline;font-weight:600;">Ver comprobante completo</a>
                 </p>
               </div>
             </td>
@@ -171,16 +174,16 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Tabla de productos -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Productos</h2>
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Productos</h2>
               <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
                 <thead>
-                  <tr style="background:#f3f4f6;border-bottom:2px solid #e5e7eb;">
-                    <th style="padding:12px 8px;text-align:left;font-size:13px;font-weight:bold;color:#374151;">Imagen</th>
-                    <th style="padding:12px 8px;text-align:left;font-size:13px;font-weight:bold;color:#374151;">Producto</th>
-                    <th style="padding:12px 8px;text-align:center;font-size:13px;font-weight:bold;color:#374151;width:60px;">Cant.</th>
-                    <th style="padding:12px 8px;text-align:right;font-size:13px;font-weight:bold;color:#374151;width:100px;">Precio</th>
-                    <th style="padding:12px 8px;text-align:right;font-size:13px;font-weight:bold;color:#374151;width:100px;">Subtotal</th>
+                  <tr style="background:#fdf2f8;border-bottom:3px solid #fbcfe8;">
+                    <th style="padding:14px 10px;text-align:left;font-size:13px;font-weight:700;color:#831843;">Imagen</th>
+                    <th style="padding:14px 10px;text-align:left;font-size:13px;font-weight:700;color:#831843;">Producto</th>
+                    <th style="padding:14px 10px;text-align:center;font-size:13px;font-weight:700;color:#831843;width:60px;">Cant.</th>
+                    <th style="padding:14px 10px;text-align:right;font-size:13px;font-weight:700;color:#831843;width:100px;">Precio</th>
+                    <th style="padding:14px 10px;text-align:right;font-size:13px;font-weight:700;color:#831843;width:100px;">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,26 +199,26 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
                           // Variaciones dinámicas
                           if (p.selectedVariationsConNombres) {
                             const variants = Object.values(p.selectedVariationsConNombres).map((v: any) => `${v.nombre}: ${v.valor}`).join(", ");
-                            if (variants) variantText = `<br><span style="font-size:11px;color:#666;">${variants}</span>`;
+                            if (variants) variantText = `<br><span style="font-size:12px;color:#9ca3af;">${variants}</span>`;
                           }
 
                           return `
-                    <tr style="border-bottom:1px solid #e5e7eb;">
-                      <td style="padding:12px 8px;text-align:center;">
-                        <img src="${imagen}" alt="${p.nombre}" width="60" height="60" style="width:60px;height:60px;object-fit:contain;border-radius:8px;border:1px solid #e5e7eb;display:block;" border="0">
+                    <tr style="border-bottom:1px solid #fce7f3;">
+                      <td style="padding:14px 10px;text-align:center;">
+                        <img src="${imagen}" alt="${p.nombre}" width="60" height="60" style="width:60px;height:60px;object-fit:contain;border-radius:10px;border:2px solid #fce7f3;display:block;" border="0">
                       </td>
-                      <td style="padding:12px 8px;font-size:13px;color:#374151;">
+                      <td style="padding:14px 10px;font-size:14px;color:#374151;">
                         <strong>${p.nombre || "Producto"}</strong>
                         ${variantText}
-                        ${hasDescuento ? `<br><span style="font-size:11px;color:#dc2626;">-${Math.round(descuento)}%</span>` : ""}
+                        ${hasDescuento ? `<br><span style="font-size:12px;color:#dc2626;font-weight:600;">-${Math.round(descuento)}% OFF</span>` : ""}
                       </td>
-                      <td style="padding:12px 8px;text-align:center;font-size:13px;color:#374151;">${cantidad}</td>
-                      <td style="padding:12px 8px;text-align:right;font-size:13px;color:#374151;">$${precioUnit.toFixed(2)}</td>
-                      <td style="padding:12px 8px;text-align:right;font-size:13px;font-weight:bold;color:#6d28d9;">$${subtotal.toFixed(2)}</td>
+                      <td style="padding:14px 10px;text-align:center;font-size:14px;color:#374151;font-weight:600;">${cantidad}</td>
+                      <td style="padding:14px 10px;text-align:right;font-size:14px;color:#374151;">$${precioUnit.toFixed(2)}</td>
+                      <td style="padding:14px 10px;text-align:right;font-size:14px;font-weight:700;color:#be185d;">$${subtotal.toFixed(2)}</td>
                     </tr>
                   `;
                         })
-                      : "<tr><td colspan=5 style='padding:12px;text-align:center;color:#999;'>No hay productos</td></tr>"
+                      : "<tr><td colspan=5 style='padding:14px;text-align:center;color:#9ca3af;'>No hay productos</td></tr>"
                   }
                 </tbody>
               </table>
@@ -224,19 +227,19 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
 
           <!-- Totales -->
           <tr>
-            <td style="padding:0 36px 24px;">
-              <div style="background:#f9fafb;border-radius:8px;padding:16px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;">
-                  <span style="color:#666;">Subtotal productos:</span>
-                  <span style="color:#1f2937;font-weight:bold;">$${((orden.total || 0) - (orden.datosEnvio?.costoEnvio || 0)).toFixed(2)}</span>
+            <td style="padding:0 32px 24px;">
+              <div style="background:linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);border-radius:12px;padding:24px;border:2px solid #fbcfe8;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:15px;">
+                  <span style="color:#831843;">Subtotal productos:</span>
+                  <span style="color:#1f2937;font-weight:600;">$${((orden.total || 0) - (orden.datosEnvio?.costoEnvio || 0)).toFixed(2)}</span>
                 </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;">
-                  <span style="color:#666;">Costo de envío (${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}):</span>
-                  <span style="color:#1f2937;font-weight:bold;">$${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}</span>
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:15px;">
+                  <span style="color:#831843;">Costo de envío (${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}):</span>
+                  <span style="color:#1f2937;font-weight:600;">$${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}</span>
                 </div>
-                <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid #e5e7eb;font-size:16px;font-weight:bold;">
+                <div style="display:flex;justify-content:space-between;padding-top:16px;border-top:2px solid #fbcfe8;font-size:18px;font-weight:700;">
                   <span style="color:#1f2937;">Total a pagar:</span>
-                  <span style="color:#6d28d9;">$${(orden.total || 0).toFixed(2)}</span>
+                  <span style="color:#be185d;">$${(orden.total || 0).toFixed(2)}</span>
                 </div>
               </div>
             </td>
@@ -247,14 +250,14 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Info para el cliente -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:16px 20px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#92400e;font-weight:bold;">Informacion importante</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#92400e;">
-                  Tu pedido esta siendo procesado. Te notificaremos cuando este confirmado.
+            <td style="padding:0 32px 24px;">
+              <div style="background:linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);border:2px solid #fcd34d;border-radius:12px;padding:20px 24px;">
+                <p style="margin:0 0 10px;font-size:15px;color:#92400e;font-weight:700;">Información importante</p>
+                <p style="margin:0 0 10px;font-size:14px;color:#92400e;">
+                  Tu pedido está siendo procesado. Te notificaremos cuando esté confirmado.
                 </p>
                 <p style="margin:0;font-size:14px;color:#92400e;">
-                  Tiempo estimado: 1-2 horas habiles
+                  Tiempo estimado: 1-2 horas hábiles
                 </p>
               </div>
             </td>
@@ -264,14 +267,14 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
         <!-- Info para el dueño -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <div style="background:#dbeafe;border:1px solid #93c5fd;border-radius:8px;padding:16px 20px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#1e40af;font-weight:bold;">Accion requerida</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#1e40af;">
-                  Revisa el comprobante de pago y confirma el pedido desde el panel de administracion.
+            <td style="padding:0 32px 24px;">
+              <div style="background:linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);border:2px solid #93c5fd;border-radius:12px;padding:20px 24px;">
+                <p style="margin:0 0 10px;font-size:15px;color:#1e40af;font-weight:700;">Acción requerida</p>
+                <p style="margin:0 0 10px;font-size:14px;color:#1e40af;">
+                  Revisa el comprobante de pago y confirma el pedido desde el panel de administración.
                 </p>
                 <p style="margin:0;font-size:14px;color:#1e40af;">
-                  <a href="${process.env.NEXT_PUBLIC_DOMAIN || "https://tecnothings.com"}/admin/pedidos" style="color:#1e40af;font-weight:bold;text-decoration:underline;">Ver en panel de administracion</a>
+                  <a href="${domain}/admin/pedidos" style="color:#1e40af;font-weight:700;text-decoration:underline;">Ver en panel de administración</a>
                 </p>
               </div>
             </td>
@@ -281,9 +284,12 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
 
         <!-- Footer -->
         <tr>
-          <td style="background:#f9fafb;padding:20px 36px;text-align:center;border-top:1px solid #e5e7eb;border-radius:0 0 12px 12px;">
-            <p style="margin:0 0 8px;font-size:12px;color:#9ca3af;">Este correo fue enviado automáticamente por ${siteName}</p>
-            <p style="margin:0;font-size:11px;color:#d1d5db;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+          <td style="background:#fdf2f8;padding:24px 32px;text-align:center;border-top:1px solid #fbcfe8;border-radius:0 0 16px 16px;">
+            <p style="margin:0 0 10px;font-size:13px;color:#831843;">Este correo fue enviado automáticamente por ${siteName}</p>
+            <p style="margin:0;font-size:12px;color:#9ca3af;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+            <p style="margin:12px 0 0;font-size:12px;color:#9ca3af;">
+              <a href="${domain}" style="color:#be185d;text-decoration:none;font-weight:600;">Visitar ${siteName}</a>
+            </p>
           </td>
         </tr>
       </td>
@@ -307,7 +313,7 @@ export async function POST(req: NextRequest) {
 
     const email = tipo === "cliente"
       ? (orden.datosCliente?.email || orden.guestEmail || orden.userEmail)
-      : process.env.OWNER_EMAIL || "dueño@imw.com";
+      : process.env.OWNER_EMAIL || "dueño@millystore.com";
 
     if (!email || typeof email !== "string" || email.trim() === "" ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -328,9 +334,9 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(resendApiKey);
 
-    const emailFrom = process.env.EMAIL_FROM || "pedidos@imw.com";
-    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@imw.com";
-    const siteName = process.env.SITE_NAME || "IMW";
+    const emailFrom = process.env.EMAIL_FROM || "pedidos@millystore.com";
+    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@millystore.com";
+    const siteName = process.env.SITE_NAME || "MillyStore";
 
     const htmlContent = buildTransferenciaEmailHTML(orden, tipo);
 
@@ -338,8 +344,8 @@ export async function POST(req: NextRequest) {
       from: emailFrom,
       to: email.trim(),
       subject: tipo === "cliente"
-        ? `Tu orden ${orden.orderId} - Pago pendiente de aprobacion - ${siteName}`
-        : `Nueva orden ${orden.orderId} - Transferencia pendiente - ${siteName}`,
+        ? `Tu orden #${orden.orderId} - Pago pendiente de aprobación - ${siteName}`
+        : `Nueva orden #${orden.orderId} - Transferencia pendiente - ${siteName}`,
       html: htmlContent,
       text: buildTransferenciaEmailText(orden, tipo, siteName),
       replyTo: emailReplyTo,

@@ -85,8 +85,9 @@ function buildRechazoEmailText(orden: any, tipo: "cliente" | "dueño", motivo: s
 
 function buildRechazoEmailHTML(orden: any, tipo: "cliente" | "dueño", motivo: string): string {
   const isCliente = tipo === "cliente";
-  const siteName = process.env.SITE_NAME || "IMW";
-  
+  const siteName = process.env.SITE_NAME || "MillyStore";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+
   return `
 <!DOCTYPE html>
 <html>
@@ -94,16 +95,16 @@ function buildRechazoEmailHTML(orden: any, tipo: "cliente" | "dueño", motivo: s
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
 </head>
-<body style="font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fafafa;margin:0;padding:20px;line-height:1.6;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;">
     <tr>
       <td>
-        <!-- Header con gradiente rojo -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #dc2626 0%, #ef4444 100%);border-radius:12px 12px 0 0;">
+        <!-- Header con gradiente rojo moderno -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #ef4444 0%, #f87171 50%, #fca5a5 100%);border-radius:16px 16px 0 0;">
           <tr>
-            <td style="padding:32px;text-align:center;color:white;">
-              <h1 style="margin:0 0 8px;font-size:28px;font-weight:bold;">🚫 ${siteName}</h1>
-              <p style="margin:0;font-size:14px;opacity:0.9;">${isCliente ? "Tu pago no fue aprobado" : "Orden rechazada"}</p>
+            <td style="padding:40px 32px;text-align:center;color:white;">
+              <h1 style="margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:-0.5px;">🚫 ${siteName}</h1>
+              <p style="margin:0;font-size:15px;opacity:0.95;font-weight:500;">${isCliente ? "Tu pago no fue aprobado" : "Orden rechazada"}</p>
             </td>
           </tr>
         </table>
@@ -265,9 +266,12 @@ function buildRechazoEmailHTML(orden: any, tipo: "cliente" | "dueño", motivo: s
 
         <!-- Footer -->
         <tr>
-          <td style="background:#f9fafb;padding:20px 36px;text-align:center;border-top:1px solid #e5e7eb;border-radius:0 0 12px 12px;">
-            <p style="margin:0 0 8px;font-size:12px;color:#9ca3af;">Este correo fue enviado automáticamente por ${siteName}</p>
-            <p style="margin:0;font-size:11px;color:#d1d5db;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+          <td style="background:#fef2f2;padding:24px 32px;text-align:center;border-top:1px solid #fecaca;border-radius:0 0 16px 16px;">
+            <p style="margin:0 0 10px;font-size:13px;color:#991b1b;">Este correo fue enviado automáticamente por ${siteName}</p>
+            <p style="margin:0;font-size:12px;color:#9ca3af;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+            <p style="margin:12px 0 0;font-size:12px;color:#9ca3af;">
+              <a href="${domain}" style="color:#dc2626;text-decoration:none;font-weight:600;">Visitar ${siteName}</a>
+            </p>
           </td>
         </tr>
       </td>
@@ -291,7 +295,7 @@ export async function POST(req: NextRequest) {
 
     const email = tipo === "cliente"
       ? (orden.datosCliente?.email || orden.guestEmail || orden.userEmail)
-      : process.env.OWNER_EMAIL || "dueño@imw.com";
+      : process.env.OWNER_EMAIL || "dueño@millystore.com";
 
     if (!email || typeof email !== "string" || email.trim() === "" ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -312,16 +316,16 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(resendApiKey);
 
-    const emailFrom = process.env.EMAIL_FROM || "pedidos@imw.com";
-    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@imw.com";
-    const siteName = process.env.SITE_NAME || "IMW";
+    const emailFrom = process.env.EMAIL_FROM || "pedidos@millystore.com";
+    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@millystore.com";
+    const siteName = process.env.SITE_NAME || "MillyStore";
 
     const emailResponse = await resend.emails.send({
       from: emailFrom,
       to: email.trim(),
       subject: tipo === "cliente"
-        ? `Tu orden ${orden.orderId} ha sido rechazada - ${siteName}`
-        : `Orden ${orden.orderId} rechazada - ${siteName}`,
+        ? `Tu orden #${orden.orderId} ha sido rechazada - ${siteName}`
+        : `Orden #${orden.orderId} rechazada - ${siteName}`,
       html: buildRechazoEmailHTML(orden, tipo, motivo),
       text: buildRechazoEmailText(orden, tipo, motivo, siteName),
       replyTo: emailReplyTo,

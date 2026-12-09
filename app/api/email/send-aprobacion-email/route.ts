@@ -82,8 +82,9 @@ function buildAprobacionEmailText(orden: any, tipo: "cliente" | "dueño", siteNa
 
 function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): string {
   const isCliente = tipo === "cliente";
-  const siteName = process.env.SITE_NAME || "IMW";
-  
+  const siteName = process.env.SITE_NAME || "MillyStore";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+
   return `
 <!DOCTYPE html>
 <html>
@@ -91,16 +92,16 @@ function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): strin
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
 </head>
-<body style="font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+<body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fafafa;margin:0;padding:20px;line-height:1.6;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;">
     <tr>
       <td>
-        <!-- Header con gradiente verde -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #059669 0%, #10b981 100%);border-radius:12px 12px 0 0;">
+        <!-- Header con gradiente verde moderno -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);border-radius:16px 16px 0 0;">
           <tr>
-            <td style="padding:32px;text-align:center;color:white;">
-              <h1 style="margin:0 0 8px;font-size:28px;font-weight:bold;">✅ ${siteName}</h1>
-              <p style="margin:0;font-size:14px;opacity:0.9;">${isCliente ? "¡Tu pago ha sido aprobado!" : "Orden aprobada"}</p>
+            <td style="padding:40px 32px;text-align:center;color:white;">
+              <h1 style="margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:-0.5px;">✅ ${siteName}</h1>
+              <p style="margin:0;font-size:15px;opacity:0.95;font-weight:500;">${isCliente ? "¡Tu pago ha sido aprobado!" : "Orden aprobada"}</p>
             </td>
           </tr>
         </table>
@@ -108,12 +109,12 @@ function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): strin
         <!-- Número de orden y estado -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:24px 36px;">
-              <div style="background:#ecfdf5;border-left:4px solid #059669;padding:16px;border-radius:4px;">
-                <p style="margin:0 0 4px;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:0.5px;font-weight:bold;">Número de orden</p>
-                <p style="margin:0;font-size:24px;font-weight:bold;color:#059669;">${orden.orderId || "N/A"}</p>
-                <p style="margin:8px 0 0;font-size:13px;color:#666;">Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES") : "N/A"}</p>
-                <p style="margin:4px 0 0;font-size:13px;color:#059669;font-weight:bold;">✅ Estado: Aprobada</p>
+            <td style="padding:28px 32px;">
+              <div style="background:linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);border-left:5px solid #10b981;padding:20px;border-radius:8px;">
+                <p style="margin:0 0 6px;font-size:11px;color:#065f46;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Número de orden</p>
+                <p style="margin:0;font-size:28px;font-weight:700;color:#047857;">${orden.orderId || "N/A"}</p>
+                <p style="margin:10px 0 0;font-size:14px;color:#065f46;">Fecha: ${orden.createdAt ? new Date(orden.createdAt).toLocaleDateString("es-ES", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : "N/A"}</p>
+                <p style="margin:6px 0 0;font-size:14px;color:#10b981;font-weight:600;">✅ Estado: Aprobada</p>
               </div>
             </td>
           </tr>
@@ -123,12 +124,12 @@ function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): strin
         <!-- Datos de envío -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Datos de envío</h2>
-              <div style="background:#f9fafb;border-radius:8px;padding:16px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
-                <p style="margin:0;font-size:14px;color:#374151;"><strong>Costo de envío:</strong> $${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}</p>
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Datos de envío</h2>
+              <div style="background:#ecfdf5;border-radius:12px;padding:20px;border:1px solid #a7f3d0;">
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Ciudad:</strong> ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}</p>
+                <p style="margin:0;font-size:15px;color:#374151;"><strong>Costo de envío:</strong> $${(orden.datosEnvio?.costoEnvio || 0).toFixed(2)}</p>
               </div>
             </td>
           </tr>
@@ -137,14 +138,14 @@ function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): strin
         <!-- Datos del cliente (para el dueño) -->
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding:0 36px 24px;">
-              <h2 style="margin:0 0 12px;font-size:16px;font-weight:bold;color:#1f2937;">Datos del cliente</h2>
-              <div style="background:#f9fafb;border-radius:8px;padding:16px;">
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Cédula/RUC:</strong> ${orden.datosCliente?.cedulaRuc || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Teléfono:</strong> ${orden.datosCliente?.telefono || "N/A"}</p>
-                <p style="margin:0 0 8px;font-size:14px;color:#374151;"><strong>Email:</strong> ${orden.datosCliente?.email || "N/A"}</p>
-                <p style="margin:0;font-size:14px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
+            <td style="padding:0 32px 24px;">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1f2937;">Datos del cliente</h2>
+              <div style="background:#ecfdf5;border-radius:12px;padding:20px;border:1px solid #a7f3d0;">
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Nombre:</strong> ${orden.datosCliente?.nombre || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Cédula/RUC:</strong> ${orden.datosCliente?.cedulaRuc || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Teléfono:</strong> ${orden.datosCliente?.telefono || "N/A"}</p>
+                <p style="margin:0 0 10px;font-size:15px;color:#374151;"><strong>Email:</strong> ${orden.datosCliente?.email || "N/A"}</p>
+                <p style="margin:0;font-size:15px;color:#374151;"><strong>Dirección:</strong> ${orden.datosEnvio?.direccion || "N/A"}, ${orden.datosEnvio?.nombreCiudad || orden.datosEnvio?.ciudad || "N/A"}</p>
               </div>
             </td>
           </tr>
@@ -264,9 +265,12 @@ function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): strin
 
         <!-- Footer -->
         <tr>
-          <td style="background:#f9fafb;padding:20px 36px;text-align:center;border-top:1px solid #e5e7eb;border-radius:0 0 12px 12px;">
-            <p style="margin:0 0 8px;font-size:12px;color:#9ca3af;">Este correo fue enviado automáticamente por ${siteName}</p>
-            <p style="margin:0;font-size:11px;color:#d1d5db;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+          <td style="background:#ecfdf5;padding:24px 32px;text-align:center;border-top:1px solid #a7f3d0;border-radius:0 0 16px 16px;">
+            <p style="margin:0 0 10px;font-size:13px;color:#065f46;">Este correo fue enviado automáticamente por ${siteName}</p>
+            <p style="margin:0;font-size:12px;color:#9ca3af;">© ${new Date().getFullYear()} ${siteName}. Todos los derechos reservados.</p>
+            <p style="margin:12px 0 0;font-size:12px;color:#9ca3af;">
+              <a href="${domain}" style="color:#059669;text-decoration:none;font-weight:600;">Visitar ${siteName}</a>
+            </p>
           </td>
         </tr>
       </td>
@@ -290,7 +294,7 @@ export async function POST(req: NextRequest) {
 
     const email = tipo === "cliente"
       ? (orden.datosCliente?.email || orden.guestEmail || orden.userEmail)
-      : process.env.OWNER_EMAIL || "dueño@imw.com";
+      : process.env.OWNER_EMAIL || "dueño@millystore.com";
 
     if (!email || typeof email !== "string" || email.trim() === "" ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -311,16 +315,16 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(resendApiKey);
 
-    const emailFrom = process.env.EMAIL_FROM || "pedidos@imw.com";
-    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@imw.com";
-    const siteName = process.env.SITE_NAME || "IMW";
+    const emailFrom = process.env.EMAIL_FROM || "pedidos@millystore.com";
+    const emailReplyTo = process.env.EMAIL_REPLY_TO || "soporte@millystore.com";
+    const siteName = process.env.SITE_NAME || "MillyStore";
 
     const emailResponse = await resend.emails.send({
       from: emailFrom,
       to: email.trim(),
       subject: tipo === "cliente"
-        ? `Tu orden ${orden.orderId} ha sido aprobada - ${siteName}`
-        : `Orden ${orden.orderId} aprobada - ${siteName}`,
+        ? `Tu orden #${orden.orderId} ha sido aprobada - ${siteName}`
+        : `Orden #${orden.orderId} aprobada - ${siteName}`,
       html: buildAprobacionEmailHTML(orden, tipo),
       text: buildAprobacionEmailText(orden, tipo, siteName),
       replyTo: emailReplyTo,
