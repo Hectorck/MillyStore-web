@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!datosEnvio || !datosEnvio.ciudad || !datosEnvio.direccion) {
+    if (!datosEnvio || !datosEnvio.ciudad || !datosEnvio.zona || !datosEnvio.direccion) {
       return NextResponse.json(
         { error: "Datos de envío incompletos" },
         { status: 400 }

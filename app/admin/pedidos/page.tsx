@@ -360,9 +360,19 @@ export default function PedidosAdminPage() {
 						<strong>Cédula/RUC:</strong> {orden.datosCliente.cedulaRuc}
 					</p>
 					{orden.datosEnvio && (
-						<p className="text-xs text-slate-600 dark:text-slate-300">
-							<strong>Dirección:</strong> {orden.datosEnvio.direccion}
-						</p>
+						<div className="space-y-0.5">
+							<p className="text-xs text-slate-600 dark:text-slate-300">
+								<strong>Provincia:</strong> {orden.datosEnvio.nombreCiudad || orden.datosEnvio.ciudad}
+							</p>
+							{orden.datosEnvio.zona && (
+								<p className="text-xs text-slate-600 dark:text-slate-300">
+									<strong>Zona:</strong> {orden.datosEnvio.zona}
+								</p>
+							)}
+							<p className="text-xs text-slate-600 dark:text-slate-300">
+								<strong>Dirección:</strong> {orden.datosEnvio.direccion}
+							</p>
+						</div>
 					)}
 				</div>
 			)}
