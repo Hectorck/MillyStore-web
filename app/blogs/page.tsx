@@ -12,17 +12,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: ["blog moda", "consejos estilo", "tendencias moda", "MILLY STORE", "moda europea", "ropa online", "fashion blog"],
+    keywords: ["blog moda", "consejos de vestir", "tendencias moda", "MILLY STORE", "moda europea", "ropa online", "fashion blog"],
     openGraph: {
       title,
       description,
-      url: "https://imwec.com/blogs",
+      url: "https://millystore.com.ec/blogs",
       type: "website",
       siteName: "MILLY STORE",
       locale: "es_EC",
       images: [
         {
-          url: "https://imwec.com/og-image.jpg",
+          url: "https://millystore.com.ec/og-image.jpg",
           width: 1200,
           height: 630,
           alt: "MILLY STORE Blog - Consejos de moda",
@@ -33,10 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://imwec.com/twitter-image.jpg"],
+      images: ["https://millystore.com.ec/twitter-image.jpg"],
     },
     alternates: {
-      canonical: "https://imwec.com/blogs",
+      canonical: "https://millystore.com.ec/blogs",
     },
   };
 }
