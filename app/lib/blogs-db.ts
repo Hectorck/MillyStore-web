@@ -6,7 +6,6 @@ import {
   getDoc,
   doc,
   updateDoc,
-  deleteDoc,
   writeBatch,
   query,
   where,
@@ -113,7 +112,7 @@ export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<B
 }
 
 export async function deleteBlog(id: string): Promise<void> {
-  await deleteDoc(doc(db, COLLECTION, id));
+  await fetch(`/api/blog/${id}`, { method: 'DELETE' });
 }
 
 export async function setFeaturedBlog(blogId: string): Promise<void> {
