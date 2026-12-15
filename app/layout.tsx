@@ -173,6 +173,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Preconnect para dominios externos */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://firestore.googleapis.com" />
+        <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com" />
+
         {/* Theme init: debe ir primero para evitar flash */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
 

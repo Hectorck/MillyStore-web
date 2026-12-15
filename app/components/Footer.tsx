@@ -100,7 +100,7 @@ const trustItems = [
 
 /* ---------------- Componente ---------------- */
 
-const Footer: React.FC = () => {
+const Footer: React.FC = React.memo(() => {
   const pathname = usePathname();
   const { trackLinkClick } = useTracking();
   const [theme, setTheme] = useState("dark");
@@ -252,15 +252,17 @@ const Footer: React.FC = () => {
                 <span className={styles.ftBadgeDot} />
                 Envíos a todo el país
               </div>
-              <a
-                href={DEV_INSTAGRAM_URL}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.ftDevLink}
-                onClick={track}
-              >
-                Desarrollado por Héctor Cobeña
-              </a>
+                <a
+                  itemProp="url"
+                  href="https://nexel-ec.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.devLink}
+                  title= "Tienda virtual Milly Store desarrollada por Nexel"
+                  onClick={track}
+                >
+              Desarrollado por Nexel
+            </a>
             </div>
           </div>
         </div>
@@ -275,6 +277,6 @@ const Footer: React.FC = () => {
       )}
     </>
   );
-};
+});
 
 export default Footer;

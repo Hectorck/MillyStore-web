@@ -1,162 +1,71 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Loading3DIcon } from "../components/Loading3DIcon";
+import { Metadata } from "next";
 import { getPublishedBlogs } from "../lib/blogs-db";
-import { useTracking } from "../lib/useAnalytics";
-import type { Blog } from "../lib/blog-types";
-import BottomBarPublic from "../components/BottomBarPublic";
+import BlogsClient from "./BlogsClient";
 
-export default function BlogsPage() {
-  const router = useRouter();
-  const { trackBlogClick } = useTracking();
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [loading, setLoading] = useState(true);
+// ISR: Revalidar cada 30 minutos
+export const revalidate = 1800;
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      const data = await getPublishedBlogs();
-      setBlogs(data);
-      setLoading(false);
-    }
-    load();
-  }, []);
+export async function generateMetadata(): Promise<Metadata> {
+  const title = "Blog | MILLY STORE - Consejos de moda y tendencias";
+  const description = "Descubre los últimos consejos de moda, tendencias y novedades de MILLY STORE. Artículos sobre estilo, combinaciones y tendencias europeas para mujeres, hombres y niños.";
 
-  const featured = blogs.find((b) => b.featured);
-  const others = blogs.filter((b) => !b.featured);
-
-  return (
-    <div
-      style={{
-        background: "var(--bg)",
-        color: "var(--text)",
-      }}
-      className="min-h-screen flex flex-col"
-    >
-      <main className="max-w-6xl mx-auto px-4 py-8 lg:px-6 flex-1">
-        <BottomBarPublic/>
-        {loading ? (
-          <div className="flex items-center justify-center py-24">
-            <Loading3DIcon />
-          </div>
-        ) : blogs.length === 0 ? (
-          <div className="text-center py-12">
-            <span
-              className="material-icons-round text-6xl opacity-30"
-              style={{ color: "var(--textSecondary)" }}
-            >
-              article
-            </span>
-            <h3 className="text-xl font-semibold mt-4" style={{ color: "var(--text)" }}>
-              No hay artículos disponibles
-            </h3>
-          </div>
-        ) : (
-          <>
-            {featured && (
-              <section className="mb-12">
-                <h2 className="text-2xl font-semibold mb-4">Blog destacado</h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackBlogClick().catch(console.error);
-                    router.push(featured.slug ? `/${featured.slug}` : `/blogs/${featured.id}`);
-                  }}
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--cardBg)"
-                  }}
-                  className="w-full text-left rounded-2xl border overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col md:flex-row"
-                >
-                  {featured.blocks?.some((b) => b.type === "image") && (
-                    <div className="w-full md:w-1/3 h-48 md:h-auto flex-shrink-0">
-                      {featured.blocks
-                        .find((b) => b.type === "image")
-                        ?.type === "image" && (
-                        <img
-                          src={
-                            featured.blocks.find((b) => b.type === "image")?.type === "image"
-                              ? featured.blocks.find((b) => b.type === "image")?.url
-                              : ""
-                          }
-                          alt={
-                            featured.blocks.find((b) => b.type === "image")?.type === "image"
-                              ? featured.blocks.find((b) => b.type === "image")?.alt || featured.title
-                              : ""
-                          }
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                  )}
-                  <div className="p-6 flex flex-col justify-center flex-1">
-                    <h3 style={{ color: "var(--text)" }} className="text-xl font-bold mb-2">{featured.title}</h3>
-                    {featured.description && (
-                      <p style={{ color: "var(--textSecondary)" }} className="text-sm mb-3 line-clamp-2">
-                        {featured.description}
-                      </p>
-                    )}
-                    <div className="inline-flex items-center gap-1 text-sm text-#E0A11A dark:text-#f5d890 mt-1 w-fit">
-                      <span className="material-icons-round text-base">visibility</span>
-                      <span>Leer artículo completo</span>
-                    </div>
-                  </div>
-                </button>
-              </section>
-            )}
-
-            {others.length > 0 && (
-              <section>
-                <h2 style={{ color: "var(--text)" }} className="text-xl font-semibold mb-4">Todos los artículos</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {others.map((b) => {
-                    const imageBlock = b.blocks?.find((block) => block.type === "image");
-                    return (
-                      <article
-                        key={b.id}
-                        onClick={() => {
-                          trackBlogClick().catch(console.error);
-                          router.push(b.slug ? `/${b.slug}` : `/blogs/${b.id}`);
-                        }}
-                        style={{
-                          borderColor: "var(--border)",
-                          background: "var(--cardBg)"
-                        }}
-                        className="rounded-2xl border overflow-hidden shadow-sm flex flex-col cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition"
-                      >
-                        {imageBlock && imageBlock.type === "image" && (
-                          <div className="w-full h-40 overflow-hidden">
-                            <img
-                              src={imageBlock.url}
-                              alt={imageBlock.alt || b.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        )}
-                        <div className="p-4 flex flex-col flex-1">
-                          <h3 style={{ color: "var(--text)" }} className="text-lg font-semibold mb-2">{b.title}</h3>
-                          {b.description && (
-                            <p style={{ color: "var(--textSecondary)" }} className="text-sm mb-3 line-clamp-3 flex-1">
-                              {b.description}
-                            </p>
-                          )}
-                          <div className="inline-flex items-center gap-1 text-xs text-#E0A11A dark:text-#f5d890 mt-auto">
-                            <span className="material-icons-round text-sm">arrow_forward</span>
-                            <span>Ver más</span>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </>
-        )}
-      </main>
-    </div>
-  );
+  return {
+    title,
+    description,
+    keywords: ["blog moda", "consejos estilo", "tendencias moda", "MILLY STORE", "moda europea", "ropa online", "fashion blog"],
+    openGraph: {
+      title,
+      description,
+      url: "https://imwec.com/blogs",
+      type: "website",
+      siteName: "MILLY STORE",
+      locale: "es_EC",
+      images: [
+        {
+          url: "https://imwec.com/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: "MILLY STORE Blog - Consejos de moda",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["https://imwec.com/twitter-image.jpg"],
+    },
+    alternates: {
+      canonical: "https://imwec.com/blogs",
+    },
+  };
 }
 
+export default async function BlogsPage() {
+  // Cargar blogs en el servidor para SSR
+  let blogs: any[] = [];
+
+  try {
+    blogs = await getPublishedBlogs();
+  } catch (error) {
+    console.error("Error loading blogs:", error);
+  }
+
+  // Serializar datos para evitar errores de hidratación
+  const serializeData = (data: any) => {
+    if (!data) return null;
+    return JSON.parse(JSON.stringify(data, (key, value) => {
+      // Convertir Timestamps de Firestore a strings ISO
+      if (value && typeof value === 'object' && '_seconds' in value && '_nanoseconds' in value) {
+        return new Date(value._seconds * 1000).toISOString();
+      }
+      // Convertir Timestamps de Firestore con toMillis()
+      if (value && typeof value === 'object' && typeof value.toMillis === 'function') {
+        return new Date(value.toMillis()).toISOString();
+      }
+      return value;
+    }));
+  };
+
+  return <BlogsClient initialBlogs={serializeData(blogs)} />;
+}

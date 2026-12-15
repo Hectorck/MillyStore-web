@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { useParams } from "next/navigation";
 import { obtenerProductoPorSlug, obtenerProductosPorCategoria, obtenerProductosPorSubcategoria, obtenerProductosPorSubsubcategoria } from "../lib/productos-db";
 import { obtenerAtributos } from "../lib/atributos-db";
@@ -9,10 +9,9 @@ import type { Producto } from "../lib/productos-db";
 import type { Blog } from "../lib/blog-types";
 import { Loading3DIcon } from "../components/Loading3DIcon";
 import ProductoCard from "../components/ProductoCard";
-import RelatedProductsCarousel from "../components/RelatedProductsCarousel";
-import VariationsManager from "../components/VariationsManager";
 import BlogPreview from "../blogs/BlogPreview";
 import BottomBarPublic from "../components/BottomBarPublic";
+import SEO from "../components/SEO";
 import dynamic from "next/dynamic";
 import { getCartItemKey } from "../context/userLocalStorage";
 import { getCatalogPricing } from "../lib/pricing";
@@ -21,14 +20,16 @@ import { useUser } from "../context/UserContext";
 import { useToast } from "../context/ToastContext";
 
 const Markdown = dynamic(() => import("../components/Markdown"), { ssr: false });
+const RelatedProductsCarousel = dynamic(() => import("../components/RelatedProductsCarousel"), { ssr: false });
+const VariationsManager = dynamic(() => import("../components/VariationsManager"), { ssr: false });
 
-export default function SlugPageClient() {
+export default function SlugPageClient({ initialProducto, initialBlog }: { initialProducto?: Producto | null; initialBlog?: Blog | null }) {
   const params = useParams<{ slug: string }>();
-  const [producto, setProducto] = useState<Producto | null>(null);
-  const [blog, setBlog] = useState<Blog | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [producto, setProducto] = useState<Producto | null>(initialProducto || null);
+  const [blog, setBlog] = useState<Blog | null>(initialBlog || null);
+  const [loading, setLoading] = useState(!initialProducto && !initialBlog);
   const [notFound, setNotFound] = useState(false);
-  const [contentType, setContentType] = useState<'product' | 'blog' | null>(null);
+  const [contentType, setContentType] = useState<'product' | 'blog' | null>(initialProducto ? 'product' : initialBlog ? 'blog' : null);
 
   // Product state
   const [relacionados, setRelacionados] = useState([]);
@@ -57,6 +58,11 @@ export default function SlugPageClient() {
   useEffect(() => {
     async function loadContent() {
       if (!params?.slug) return;
+      // Si ya tenemos datos del servidor, no cargar de nuevo
+      if (initialProducto || initialBlog) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
 
       try {
@@ -89,7 +95,7 @@ export default function SlugPageClient() {
     }
 
     loadContent();
-  }, [params?.slug]);
+  }, [params?.slug, initialProducto, initialBlog]);
 
   // Load related products when producto is loaded
   useEffect(() => {
@@ -111,20 +117,34 @@ export default function SlugPageClient() {
       setRelacionados(filteredRel);
     }
 
-    fetchRelacionados();
+    // Usar requestIdleCallback para cargar productos relacionados
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => fetchRelacionados(), { timeout: 2000 });
+    } else {
+      setTimeout(() => fetchRelacionados(), 100);
+    }
   }, [producto]);
 
   // Load attributes
   useEffect(() => {
-    obtenerAtributos()
-      .then((attrs) => {
-        const mapping: Record<string, string> = {};
-        attrs.forEach((attr: any) => {
-          mapping[attr.id] = attr.nombre;
-        });
-        setAtributos(mapping);
-      })
-      .catch((err) => console.error("Error cargando atributos:", err));
+    const loadAtributos = async () => {
+      obtenerAtributos()
+        .then((attrs) => {
+          const mapping: Record<string, string> = {};
+          attrs.forEach((attr: any) => {
+            mapping[attr.id] = attr.nombre;
+          });
+          setAtributos(mapping);
+        })
+        .catch((err) => console.error("Error cargando atributos:", err));
+    };
+
+    // Usar requestIdleCallback para cargar atributos
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => loadAtributos(), { timeout: 1000 });
+    } else {
+      setTimeout(() => loadAtributos(), 50);
+    }
   }, []);
 
   // Load reviews
@@ -136,7 +156,13 @@ export default function SlugPageClient() {
         if (res.ok) setReviews(await res.json());
       } catch {}
     }
-    fetchReviews();
+
+    // Usar requestIdleCallback para cargar reviews
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => fetchReviews(), { timeout: 2000 });
+    } else {
+      setTimeout(() => fetchReviews(), 100);
+    }
   }, [producto]);
 
   // Auto-activate reviews tab if no characteristics
@@ -166,32 +192,124 @@ export default function SlugPageClient() {
 
   // If it's a blog, render the blog preview
   if (contentType === 'blog' && blog) {
+    const blogUrl = blog.slug ? `/${blog.slug}` : `/blogs/${blog.id}`;
+    const blogImage = blog.blocks?.find(b => b.type === "image")?.type === "image" ? blog.blocks.find(b => b.type === "image")?.url : "/og-image.jpg";
+    const blogDescription = blog.description || `Lee el artículo "${blog.title}" en el blog de MILLY STORE.`;
+
+    const structuredData = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": blog.title,
+      "description": blogDescription,
+      "image": blogImage.startsWith("http") ? blogImage : `https://imwec.com${blogImage}`,
+      "author": {
+        "@type": "Organization",
+        "name": "MILLY STORE"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "MILLY STORE",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://imwec.com/logo.png"
+        }
+      },
+      "datePublished": blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString(),
+      "dateModified": blog.updatedAt ? new Date(blog.updatedAt).toISOString() : new Date().toISOString(),
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": `https://imwec.com${blogUrl}`
+      }
+    };
+
     return (
-      <div
-        style={{
-          background: "var(--bg)",
-          color: "var(--text)",
-        }}
-        className="min-h-screen flex flex-col"
-      >
-        <BottomBarPublic />
-        <main className="max-w-3xl mx-auto px-4 py-8 lg:px-6 flex-1 w-full">
-          <BlogPreview blog={blog} device="desktop" />
-        </main>
-      </div>
+      <>
+        <SEO
+          title={`${blog.title} | MILLY STORE Blog`}
+          description={blogDescription}
+          image={blogImage}
+          url={blogUrl}
+          type="article"
+          keywords={[blog.title, "blog moda", "consejos estilo", "MILLY STORE", "moda europea"].filter(Boolean)}
+          structuredData={structuredData}
+        />
+        <div
+          style={{
+            background: "var(--bg)",
+            color: "var(--text)",
+          }}
+          className="min-h-screen flex flex-col"
+        >
+          <BottomBarPublic />
+          <main className="max-w-3xl mx-auto px-4 py-8 lg:px-6 flex-1 w-full">
+            <BlogPreview blog={blog} device="desktop" />
+          </main>
+        </div>
+      </>
     );
   }
 
   // If it's a product, render product detail
   if (contentType === 'product' && producto) {
-    return <ProductDetailContent producto={producto} relacionados={relacionados} reviews={reviews} atributos={atributos} />;
+    const productUrl = producto.slug ? `/${producto.slug}` : `/product-detail?id=${producto.id}`;
+    const productImage = producto.imagenes?.[0] || producto.imagen || "/og-image.jpg";
+    const productDescription = producto.descripcion || `Compra ${producto.nombre} en MILLY STORE. Moda europea de calidad con envíos a todo Ecuador.`;
+    const productPrice = producto.precio ? `$${producto.precio}` : "";
+    const productCategory = producto.categoria || "";
+
+    const structuredData = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": producto.nombre,
+      "description": productDescription,
+      "image": productImage.startsWith("http") ? productImage : `https://imwec.com${productImage}`,
+      "sku": producto.sku || producto.id,
+      "brand": {
+        "@type": "Brand",
+        "name": "MILLY STORE"
+      },
+      "offers": {
+        "@type": "Offer",
+        "url": `https://imwec.com${productUrl}`,
+        "priceCurrency": "USD",
+        "price": producto.precio || 0,
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "MILLY STORE"
+        }
+      },
+      ...(producto.stock && {
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": producto.precio || 0,
+          "highPrice": producto.precio || 0,
+          "offerCount": producto.stock
+        }
+      })
+    };
+
+    return (
+      <>
+        <SEO
+          title={`${producto.nombre} | MILLY STORE`}
+          description={productDescription}
+          image={productImage}
+          url={productUrl}
+          type="product"
+          keywords={[producto.nombre, "ropa online", "moda", "MILLY STORE", productCategory].filter(Boolean)}
+          structuredData={structuredData}
+        />
+        <ProductDetailContent producto={producto} relacionados={relacionados} reviews={reviews} atributos={atributos} />
+      </>
+    );
   }
 
   return null;
 }
 
 // Separate component for product detail to avoid complexity
-function ProductDetailContent({ producto, relacionados, reviews, atributos }: { producto: Producto; relacionados: any[]; reviews: ProductReview[]; atributos: Record<string, string> }) {
+const ProductDetailContent = memo(function ProductDetailContent({ producto, relacionados, reviews, atributos }: { producto: Producto; relacionados: any[]; reviews: ProductReview[]; atributos: Record<string, string> }) {
   const [imgIdx, setImgIdx] = useState(0);
   const [cantidad, setCantidad] = useState(1);
   const [activeTab, setActiveTab] = useState<"caracteristicas" | "resenas" | null>(producto.caracteristicas?.length ? "caracteristicas" : "resenas");
@@ -385,8 +503,12 @@ function ProductDetailContent({ producto, relacionados, reviews, atributos }: { 
         setReviewText("");
         setReviewRating(0);
         if (!isLogged) { setReviewName(""); setReviewEmail(""); }
-        const res = await fetch(`/api/reviews?productId=${producto.id}`, { cache: 'no-store' });
-        if (res.ok) setReviews(await res.json());
+        showToast("¡Reseña publicada exitosamente!", "success");
+        // Recargar reseñas sin mostrar error si falla
+        try {
+          const res2 = await fetch(`/api/reviews?productId=${producto.id}`, { cache: 'no-store' });
+          if (res2.ok) setReviews(await res2.json());
+        } catch {}
       } else {
         setReviewError("Error al enviar reseña");
       }
@@ -445,7 +567,7 @@ function ProductDetailContent({ producto, relacionados, reviews, atributos }: { 
                         : "border-transparent opacity-50 hover:opacity-80"
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-contain p-1.5" />
+                    <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain p-1.5" />
                   </button>
                 ))}
               </div>
@@ -702,4 +824,4 @@ function ProductDetailContent({ producto, relacionados, reviews, atributos }: { 
       </div>
     </div>
   );
-}
+});

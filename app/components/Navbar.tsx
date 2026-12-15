@@ -20,7 +20,7 @@ import { themeManager } from "./themeManager";
 // ─────────────────────────────────────────────
 // Acordeón de categorías para el drawer móvil
 // ─────────────────────────────────────────────
-function MobileCategoriesAccordion({ basePath }: { basePath: string }) {
+const MobileCategoriesAccordion = React.memo(function MobileCategoriesAccordion({ basePath }: { basePath: string }) {
   const [categorias, setCategorias] = React.useState<any[]>([]);
   const [openCat, setOpenCat] = React.useState<string | null>(null);
   const [openSub, setOpenSub] = React.useState<string | null>(null);
@@ -30,7 +30,14 @@ function MobileCategoriesAccordion({ basePath }: { basePath: string }) {
       const cats = await obtenerCategorias();
       setCategorias(cats);
     };
-    loadCategorias();
+
+    // Usar requestIdleCallback para cargar categorías cuando el navegador esté inactivo
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => loadCategorias(), { timeout: 2000 });
+    } else {
+      // Fallback para navegadores que no soportan requestIdleCallback
+      setTimeout(() => loadCategorias(), 100);
+    }
   }, []);
 
   return (
@@ -141,7 +148,7 @@ function MobileCategoriesAccordion({ basePath }: { basePath: string }) {
       ))}
     </div>
   );
-}
+});
 
 // ─────────────────────────────────────────────
 // Navbar principal
@@ -186,7 +193,18 @@ export const Navbar = () => {
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    obtenerProductos().then((prods) => setAllProducts(prods));
+    // Usar requestIdleCallback para cargar productos cuando el navegador esté inactivo
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(async () => {
+        const prods = await obtenerProductos();
+        setAllProducts(prods);
+      }, { timeout: 2000 });
+    } else {
+      setTimeout(async () => {
+        const prods = await obtenerProductos();
+        setAllProducts(prods);
+      }, 100);
+    }
   }, []);
 
   // Cargar categorías (sin listener en tiempo real para reducir conexiones)
@@ -195,7 +213,13 @@ export const Navbar = () => {
       const cats = await obtenerCategorias();
       setCategorias(cats);
     };
-    loadCategorias();
+
+    // Usar requestIdleCallback para cargar categorías cuando el navegador esté inactivo
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(() => loadCategorias(), { timeout: 1000 });
+    } else {
+      setTimeout(() => loadCategorias(), 50);
+    }
   }, []);
 
   useEffect(() => {

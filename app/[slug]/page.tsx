@@ -2,6 +2,9 @@ import { getProductBySlugServer, getBlogBySlugServer } from "../lib/metadata-hel
 import type { Metadata } from "next";
 import SlugPageClient from "./SlugPageClient";
 
+// ISR: Revalidar cada 30 minutos
+export const revalidate = 1800;
+
 // Metadata generation for SEO (server-side)
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://imwec.com";
@@ -115,6 +118,37 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default function SlugPage() {
-  return <SlugPageClient />;
+export default async function SlugPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+
+  // Cargar datos en el servidor para SSR
+  let producto = null;
+  let blog = null;
+
+  try {
+    producto = await getProductBySlugServer(slug);
+    if (!producto) {
+      blog = await getBlogBySlugServer(slug);
+    }
+  } catch (error) {
+    console.error("Error loading content:", error);
+  }
+
+  // Serializar datos para evitar errores de hidratación
+  const serializeData = (data: any) => {
+    if (!data) return null;
+    return JSON.parse(JSON.stringify(data, (key, value) => {
+      // Convertir Timestamps de Firestore a strings ISO
+      if (value && typeof value === 'object' && '_seconds' in value && '_nanoseconds' in value) {
+        return new Date(value._seconds * 1000).toISOString();
+      }
+      // Convertir Timestamps de Firestore con toMillis()
+      if (value && typeof value === 'object' && typeof value.toMillis === 'function') {
+        return new Date(value.toMillis()).toISOString();
+      }
+      return value;
+    }));
+  };
+
+  return <SlugPageClient initialProducto={serializeData(producto)} initialBlog={serializeData(blog)} />;
 }
