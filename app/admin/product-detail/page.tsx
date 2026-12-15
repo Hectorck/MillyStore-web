@@ -366,7 +366,7 @@ export default function ProductDetailPage({ params }) {
                 {producto.nombre}
               </h1>
               <p className="text-xs text-slate-400 dark:text-white/20 mt-1.5">
-                SKU: {producto.sku || producto.id}
+                SKU: {producto.sku || "Sin SKU"}
               </p>
             </div>
 

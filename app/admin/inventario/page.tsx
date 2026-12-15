@@ -293,10 +293,35 @@ export default function AdminInventario() {
                 setEditData(null);
               }}
               onSave={async (data: Producto) => {
+                // Normalizar SKU a mayúsculas para consistencia
+                const dataNormalizado = data.sku ? { ...data, sku: data.sku.toUpperCase() } : data;
+
+                // Validar SKU duplicado (case-insensitive)
+                if (dataNormalizado.sku) {
+                  const skuNormalizado = dataNormalizado.sku.toUpperCase();
+                  const skuOriginal = editData?.sku?.toUpperCase();
+
+                  // En edición, si el SKU no cambió, no validar duplicados
+                  if (editData && skuNormalizado === skuOriginal) {
+                    // SKU sin cambios, continuar sin validación
+                  } else {
+                    // Validar que no exista otro producto con el mismo SKU
+                    const skuDuplicado = productos.some(p =>
+                      p.id !== editData?.id && // Excluir por ID en edición
+                      p.sku &&
+                      p.sku.toUpperCase() === skuNormalizado
+                    );
+                    if (skuDuplicado) {
+                      alert(`El SKU "${dataNormalizado.sku}" ya existe. Por favor use un SKU diferente.`);
+                      return;
+                    }
+                  }
+                }
+
                 if (editData) {
-                  await actualizarProducto(editData.id, data);
+                  await actualizarProducto(editData.id, dataNormalizado);
                 } else {
-                  await crearProducto({ ...data, destacado: false, promocionar: false });
+                  await crearProducto({ ...dataNormalizado, destacado: false, promocionar: false });
                 }
                 const prods = await obtenerProductos({ incluirSinStock: true });
                 setProductos(prods);
@@ -339,7 +364,7 @@ export default function AdminInventario() {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="font-semibold text-slate-800 truncate">{p.nombre}</div>
-                                  <div className="text-xs text-slate-500 truncate">SKU: {p.sku || p.id}</div>
+                                  <div className="text-xs text-slate-500 truncate">SKU: {p.sku || "Sin SKU"}</div>
                                   <div className="mt-1 flex items-center gap-2 text-xs whitespace-nowrap">
                                     <button className="text-rose-600 font-medium" onClick={() => { setEditData(p); setShowForm(true); }}>Editar</button>
                                     <span className="text-slate-300">|</span>

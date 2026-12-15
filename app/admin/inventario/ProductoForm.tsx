@@ -1302,7 +1302,8 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
   // Generación automática de SKU basada en la última categoría seleccionada
   const generateAutomaticSku = async (): Promise<string | undefined> => {
     try {
-      const todos = (await obtenerProductos()) as any[];
+      // Cargar TODOS los productos sin límite y sin filtro de stock para validar SKU correctamente
+      const todos = (await obtenerProductos({ limit: 10000, incluirSinStock: true })) as any[];
 
       // Determinar el id de la última categoría seleccionada
       const finalCategoriaId = subsubcategoria || subcategoria || categoria;
@@ -1330,32 +1331,30 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         .toUpperCase()
         .slice(0, 3) || "GEN";
 
-      // Productos de la misma categoría final (usando última categoría no vacía)
-      const mismosCategoria = todos.filter((p: any) => {
-        const pFinalId = p.subsubcategoria || p.subcategoria || p.categoria;
-        return pFinalId === finalCategoriaId;
-      });
-
-      // Buscar el mayor correlativo usado en SKUs de esta categoría
+      // Buscar el mayor correlativo usado en SKUs con el mismo prefijo (case-insensitive)
       let maxSeq = 0;
-      for (const p of mismosCategoria) {
+      for (const p of todos) {
         if (typeof p.sku === "string") {
-          const m = p.sku.match(/(\d+)$/);
-          if (m) {
-            const n = parseInt(m[1], 10);
-            if (n > maxSeq) maxSeq = n;
+          const skuUpper = p.sku.toUpperCase();
+          // Verificar si el SKU empieza con el prefijo
+          if (skuUpper.startsWith(prefixBase + "-")) {
+            const m = skuUpper.match(/(\d+)$/);
+            if (m) {
+              const n = parseInt(m[1], 10);
+              if (n > maxSeq) maxSeq = n;
+            }
           }
         }
       }
 
-      // Probar siguiente secuencia hasta encontrar uno libre globalmente
+      // Probar siguiente secuencia hasta encontrar uno libre globalmente (case-insensitive)
       let nextSeq = maxSeq + 1;
       let candidateSku = "";
       // Pequeño límite de seguridad para evitar bucles infinitos
       for (let i = 0; i < 1000; i++) {
         const num = String(nextSeq).padStart(3, "0");
         candidateSku = `${prefixBase}-${num}`;
-        const existe = todos.some((p: any) => p.sku === candidateSku);
+        const existe = todos.some((p: any) => typeof p.sku === "string" && p.sku.toUpperCase() === candidateSku.toUpperCase());
         if (!existe) break;
         nextSeq++;
       }
@@ -1367,7 +1366,7 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     }
   };
 
-  // Cuando se selecciona categoría/subcategoría, generar SKU si es creación y aún no hay uno
+  // Cuando se selecciona categoría/subcategoría, generar SKU si no hay uno
   useEffect(() => {
     // Esperar siempre al último nivel disponible:
     // - Si hay subcategorías y aún no se eligió una, no generar.
@@ -1379,8 +1378,11 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     if (hasSubcats && !subcategoria) return;
     if (hasSubsubcats && !subsubcategoria) return;
 
-    // En edición, solo actualizar si el admin cambió el path de categoría
-    if (isEdit && !categoryPathChanged) return;
+    // Solo generar si no hay SKU asignado todavía
+    if (sku) return;
+
+    // En edición, solo generar si el path de categoría cambió o si el producto no tenía SKU
+    if (isEdit && !categoryPathChanged && initialData?.sku) return;
 
     generateAutomaticSku().then((nuevo) => {
       if (nuevo) setSku(nuevo);
@@ -1392,7 +1394,9 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     subcategoriasOptions.length,
     subsubcategoriasOptions.length,
     isEdit,
+    sku,
     categoryPathChanged,
+    initialData?.sku,
   ]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -1424,16 +1428,18 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
       }));
       // Filtrar nulos/blobs
       const imagenesFinal = imagenesProcesadas.filter((x): x is string => Boolean(x));
-      // Generar SKU automático para nuevas creaciones (no sobrescribir en edición)
+      // Generar SKU automático si no hay uno (en creación o edición)
       let finalSku = sku?.trim();
-      if (!isEdit && !finalSku) {
+      if (!finalSku) {
         const generado = await generateAutomaticSku();
         if (generado) {
           finalSku = generado;
         }
       }
 
+      // Normalizar SKU a mayúsculas para consistencia
       if (finalSku) {
+        finalSku = finalSku.toUpperCase();
         setSku(finalSku);
       }
 

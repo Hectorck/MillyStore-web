@@ -462,7 +462,7 @@ function ProductDetailContent({ producto, relacionados, reviews, atributos }: { 
                 {producto.nombre}
               </h1>
               <p style={{ color: "var(--textSecondary)" }} className="text-xs mt-1.5">
-                SKU: {producto.sku || producto.id}
+                SKU: {producto.sku || "Sin SKU"}
               </p>
             </div>
 
