@@ -15,6 +15,38 @@ import {
   limit
 } from "firebase/firestore";
 import { generateSlug, generateUniqueSlug } from "./slug-utils";
+import { auth } from "./firebase";
+import { getIdToken } from "firebase/auth";
+
+// Revalidar páginas cacheadas (ISR) y limpiar caché local tras cambios en productos
+async function revalidateProductPages(slug?: string) {
+  try {
+    // Limpiar caché local de productos en localStorage
+    if (typeof window !== "undefined") {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("product:")) keysToRemove.push(key);
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    }
+
+    // Llamar a la API de revalidación (solo funciona si hay sesión admin)
+    const user = auth.currentUser;
+    if (!user) return;
+    const token = await getIdToken(user, true);
+    await fetch("/api/revalidate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ slug }),
+    });
+  } catch (e) {
+    console.error("Error revalidating product pages:", e);
+  }
+}
 
 // Tipos
 export interface StockVariant {
@@ -212,7 +244,9 @@ export async function crearProducto(producto: Producto): Promise<Producto> {
   if (!slug) {
     const baseSlug = generateSlug(cleanProducto.nombre || "");
     const allProductos = await obtenerProductos({ incluirSinStock: true });
-    const existingSlugs = allProductos.map((p) => p.slug).filter(Boolean);
+    const existingSlugs = allProductos
+      .map((p) => p.slug)
+      .filter((s): s is string => Boolean(s));
     slug = generateUniqueSlug(baseSlug, existingSlugs);
   }
   // Agregar campo de fecha de creación (timestamp en ms para ordenamiento)
@@ -223,7 +257,10 @@ export async function crearProducto(producto: Producto): Promise<Producto> {
     fechaCreacion: serverTimestamp(),
   };
   const docRef = await addDoc(collection(db, COLLECTION), productoConFecha);
-  return { ...cleanProducto, id: docRef.id, createdAt: Date.now() };
+  const result = { ...cleanProducto, id: docRef.id, createdAt: Date.now(), slug };
+  // Revalidar páginas en segundo plano (no bloquear)
+  revalidateProductPages(slug).catch(() => {});
+  return result;
 }
 
 // Obtener todos los productos
@@ -304,7 +341,7 @@ export async function obtenerProductoPorSlug(slug: string): Promise<Producto | n
     }
 
     const res = await fetch(`/api/product?slug=${slug}`, {
-      cache: 'force-cache',
+      cache: 'no-store',
     });
     if (!res.ok) {
       return null;
@@ -349,7 +386,7 @@ export async function actualizarProducto(id: string, data: Partial<Producto>): P
           const existingSlugs = allProductos
             .filter((p) => p.id !== id)
             .map((p) => p.slug)
-            .filter(Boolean);
+            .filter((s): s is string => Boolean(s));
 
           // Generar slug único con contador (slug, slug-1, slug-2, ...)
           cleanData.slug = generateUniqueSlug(baseSlug, existingSlugs);
@@ -376,11 +413,21 @@ export async function actualizarProducto(id: string, data: Partial<Producto>): P
   }
 
   await updateDoc(doc(db, COLLECTION, id), cleanData);
+
+  // Revalidar páginas en segundo plano (no bloquear)
+  const slug = typeof cleanData.slug === "string" ? cleanData.slug : undefined;
+  revalidateProductPages(slug).catch(() => {});
 }
 
 // Eliminar producto
 export async function eliminarProducto(id: string): Promise<void> {
+  let slug: string | undefined;
+  try {
+    const snap = await getDoc(doc(db, COLLECTION, id));
+    slug = snap.data()?.slug;
+  } catch {}
   await deleteDoc(doc(db, COLLECTION, id));
+  revalidateProductPages(slug).catch(() => {});
 }
 
 // Obtener productos destacados

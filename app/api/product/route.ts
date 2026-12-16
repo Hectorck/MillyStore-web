@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import admin from '../../lib/firebase-admin';
 
-// Cache por 5 minutos, revalidado en el servidor
-export const dynamic = 'force-dynamic';
-export const revalidate = 300; // 5 minutos
-
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const slug = searchParams.get('slug');
@@ -26,7 +22,7 @@ export async function GET(request: NextRequest) {
 
     // Set cache headers
     const response = NextResponse.json(product);
-    response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return response;
   } catch (error) {
     console.error('Error fetching product by slug:', error);

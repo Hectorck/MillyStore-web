@@ -6,8 +6,9 @@ import ProductosClient from "./ProductosClient";
 // ISR: Revalidar cada 30 minutos
 export const revalidate = 1800;
 
-export async function generateMetadata({ searchParams }: { searchParams: { cat?: string; subcat?: string } }): Promise<Metadata> {
-  const catId = searchParams.cat || "";
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ cat?: string; subcat?: string }> }): Promise<Metadata> {
+  const resolvedSearchParams = await searchParams;
+  const catId = resolvedSearchParams.cat || "";
   let categoryName = "Catálogo completo";
 
   if (catId) {
@@ -66,7 +67,8 @@ export async function generateMetadata({ searchParams }: { searchParams: { cat?:
   };
 }
 
-export default async function ProductosPage({ searchParams }: { searchParams: { cat?: string; subcat?: string; genero?: string; minPrice?: string; maxPrice?: string } }) {
+export default async function ProductosPage({ searchParams }: { searchParams: Promise<{ cat?: string; subcat?: string; genero?: string; minPrice?: string; maxPrice?: string }> }) {
+  const resolvedSearchParams = await searchParams;
   // Cargar datos iniciales en el servidor
   let productos: any[] = [];
   let categorias: any[] = [];
@@ -81,7 +83,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: { 
   }
 
   // Filtrar productos por categoría si existe
-  const catId = searchParams.cat || "";
+  const catId = resolvedSearchParams.cat || "";
   const filteredProducts = catId
     ? productos.filter((p: any) => {
         const matchesCategory = (prod: any, cat: any): boolean => {
