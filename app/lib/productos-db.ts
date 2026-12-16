@@ -324,18 +324,54 @@ export async function obtenerProductoPorSlug(slug: string): Promise<Producto | n
 // Actualizar producto
 export async function actualizarProducto(id: string, data: Partial<Producto>): Promise<void> {
   const cleanData = cleanUndefinedDeep(data);
-  
+
+  // Si cambió el nombre, regenerar el slug
+  if (data.nombre !== undefined) {
+    try {
+      const currentDoc = await getDoc(doc(db, COLLECTION, id));
+      if (currentDoc.exists()) {
+        const currentData = currentDoc.data();
+        const currentNombre = currentData?.nombre || "";
+        const newNombre = data.nombre || "";
+
+        if (newNombre !== currentNombre) {
+          // Generar nuevo slug desde el nombre
+          let newSlug = generateSlug(newNombre);
+
+          // Verificar que el slug no esté en uso por otro producto
+          const allProductos = await obtenerProductos({ incluirSinStock: true });
+          const slugInUse = allProductos.some(
+            (p) => p.id !== id && p.slug === newSlug
+          );
+
+          if (slugInUse) {
+            // Si está en uso, agregar sufijo con timestamp para hacerlo único
+            newSlug = `${newSlug}-${Date.now().toString(36)}`;
+          }
+
+          cleanData.slug = newSlug;
+        }
+      }
+    } catch (error) {
+      console.error("Error regenerating slug:", error);
+      // Si falla, usar el slug generado simplemente
+      if (data.nombre) {
+        cleanData.slug = generateSlug(data.nombre);
+      }
+    }
+  }
+
   // Aplicar deleteField DESPUÉS de cleanUndefinedDeep
   // Si descuento es undefined en el data original, eliminarlo explícitamente del documento
   if (data.descuento === undefined) {
     cleanData.descuento = deleteField();
   }
-  
+
   // Si precioPromocional es undefined, "" o "0" en el data original, eliminarlo explícitamente del documento
   if (data.precioPromocional === undefined || data.precioPromocional === "" || data.precioPromocional === "0") {
     cleanData.precioPromocional = deleteField();
   }
-  
+
   await updateDoc(doc(db, COLLECTION, id), cleanData);
 }
 
