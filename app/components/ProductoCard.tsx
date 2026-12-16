@@ -66,11 +66,10 @@ const ProductoCard = React.memo(function ProductoCard({
     getCatalogPricing(producto);
 
   const getDetailUrl = () => {
-    // Use SKU if available, otherwise fallback to slug or ID
-    const sku = producto.sku;
+    // Use slug if available, otherwise fallback to ID
     const slug = producto.slug;
 
-    let detailUrl = sku ? `/product-detail?sku=${sku}` : slug ? `/${slug}` : `/product-detail?id=${producto.id}`;
+    let detailUrl = slug ? `/${slug}` : `/product-detail?id=${producto.id}`;
     try {
       if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
         detailUrl = `/admin/product-detail?id=${producto.id}`;

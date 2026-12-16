@@ -321,45 +321,6 @@ export async function obtenerProductoPorSlug(slug: string): Promise<Producto | n
   }
 }
 
-// Obtener producto por SKU
-export async function obtenerProductoPorSku(sku: string): Promise<Producto | null> {
-  try {
-    // Check localStorage cache first
-    if (typeof window !== 'undefined') {
-      const cacheKey = `product:sku:${sku}`;
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const { data, timestamp } = JSON.parse(cached);
-        // Cache por 5 minutos
-        if (Date.now() - timestamp < 5 * 60 * 1000) {
-          return data as Producto;
-        }
-      }
-    }
-
-    const productos = await obtenerProductos({ incluirSinStock: true });
-    const producto = productos.find((p) => p.sku === sku);
-
-    if (!producto) {
-      return null;
-    }
-
-    // Cache en localStorage
-    if (typeof window !== 'undefined' && producto) {
-      const cacheKey = `product:sku:${sku}`;
-      localStorage.setItem(cacheKey, JSON.stringify({
-        data: producto,
-        timestamp: Date.now(),
-      }));
-    }
-
-    return producto as Producto;
-  } catch (error) {
-    console.error("Error fetching product by SKU:", error);
-    return null;
-  }
-}
-
 // Actualizar producto
 export async function actualizarProducto(id: string, data: Partial<Producto>): Promise<void> {
   const cleanData = cleanUndefinedDeep(data);
