@@ -14,7 +14,7 @@ import {
   orderBy,
   limit
 } from "firebase/firestore";
-import { generateSlug } from "./slug-utils";
+import { generateSlug, generateUniqueSlug } from "./slug-utils";
 
 // Tipos
 export interface StockVariant {
@@ -207,8 +207,14 @@ import { serverTimestamp } from "firebase/firestore";
 
 export async function crearProducto(producto: Producto): Promise<Producto> {
   const cleanProducto = cleanUndefinedDeep(producto);
-  // Auto-generate slug if not provided
-  const slug = cleanProducto.slug || generateSlug(cleanProducto.nombre || "");
+  // Auto-generate slug if not provided, with unique counter for duplicate names
+  let slug = cleanProducto.slug || "";
+  if (!slug) {
+    const baseSlug = generateSlug(cleanProducto.nombre || "");
+    const allProductos = await obtenerProductos({ incluirSinStock: true });
+    const existingSlugs = allProductos.map((p) => p.slug).filter(Boolean);
+    slug = generateUniqueSlug(baseSlug, existingSlugs);
+  }
   // Agregar campo de fecha de creación (timestamp en ms para ordenamiento)
   const productoConFecha = {
     ...cleanProducto,
@@ -325,7 +331,7 @@ export async function obtenerProductoPorSlug(slug: string): Promise<Producto | n
 export async function actualizarProducto(id: string, data: Partial<Producto>): Promise<void> {
   const cleanData = cleanUndefinedDeep(data);
 
-  // Si cambió el nombre, regenerar el slug
+  // Si cambió el nombre, regenerar el slug con contador único
   if (data.nombre !== undefined) {
     try {
       const currentDoc = await getDoc(doc(db, COLLECTION, id));
@@ -335,21 +341,18 @@ export async function actualizarProducto(id: string, data: Partial<Producto>): P
         const newNombre = data.nombre || "";
 
         if (newNombre !== currentNombre) {
-          // Generar nuevo slug desde el nombre
-          let newSlug = generateSlug(newNombre);
+          // Generar nuevo slug base desde el nombre
+          const baseSlug = generateSlug(newNombre);
 
-          // Verificar que el slug no esté en uso por otro producto
+          // Obtener slugs existentes (excluyendo el producto actual)
           const allProductos = await obtenerProductos({ incluirSinStock: true });
-          const slugInUse = allProductos.some(
-            (p) => p.id !== id && p.slug === newSlug
-          );
+          const existingSlugs = allProductos
+            .filter((p) => p.id !== id)
+            .map((p) => p.slug)
+            .filter(Boolean);
 
-          if (slugInUse) {
-            // Si está en uso, agregar sufijo con timestamp para hacerlo único
-            newSlug = `${newSlug}-${Date.now().toString(36)}`;
-          }
-
-          cleanData.slug = newSlug;
+          // Generar slug único con contador (slug, slug-1, slug-2, ...)
+          cleanData.slug = generateUniqueSlug(baseSlug, existingSlugs);
         }
       }
     } catch (error) {

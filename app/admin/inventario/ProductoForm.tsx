@@ -1404,22 +1404,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     if (loading) return; // Previene doble submit
     setLoading(true);
     try {
-      // Validar que el nombre no esté duplicado
-      const nombreTrimmed = nombre.trim().toLowerCase();
-      if (nombreTrimmed) {
-        const productos = await obtenerProductos({ incluirSinStock: true });
-        const nombreDuplicado = productos.some((p: any) => {
-          // En edición, excluir el producto actual
-          if (isEdit && initialData?.id && p.id === initialData.id) return false;
-          return p.nombre?.trim().toLowerCase() === nombreTrimmed;
-        });
-        if (nombreDuplicado) {
-          alert(`Ya existe un producto con el nombre "${nombre}". Por favor use un nombre diferente.`);
-          setLoading(false);
-          return;
-        }
-      }
-
       // Procesar imágenes: subir archivos a Storage y dejar URLs directas
       const imagenesProcesadas = await Promise.all(imagenes.map(async (img: string | File, idx: number) => {
         if (typeof img === "string") {
