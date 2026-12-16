@@ -2,8 +2,8 @@ import { Metadata } from "next";
 import { obtenerProductos } from "../lib/productos-db";
 import OfertasClient from "./OfertasClient";
 
-// ISR: Revalidar cada 30 minutos
-export const revalidate = 1800;
+// Dynamic rendering para actualizaciones en tiempo real
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = `Ofertas Especiales | MILLY STORE - Moda Europea Online`;
