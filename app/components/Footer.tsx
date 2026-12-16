@@ -254,7 +254,7 @@ const Footer: React.FC = React.memo(() => {
               </div>
                 <a
                   itemProp="url"
-                  href="https://nexel-ec.vercel.app"
+                  href="https://www.nexelworks.com/proyectos/pagina-web-millystore"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.devLink}
