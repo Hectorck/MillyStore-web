@@ -430,7 +430,16 @@ export default function AdminInventario() {
                                 />
                               </label>
                             </td>
-                            <td className="px-4 py-3 text-right font-bold text-amber-600 whitespace-nowrap">${Number(p.precio || 0).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              {p.precioPromocional ? (
+                                <div className="flex flex-col items-end">
+                                  <span className="font-bold text-amber-600">${Number(p.precioPromocional).toFixed(2)}</span>
+                                  <span className="text-xs text-slate-400 line-through">${Number(p.precio || 0).toFixed(2)}</span>
+                                </div>
+                              ) : (
+                                <span className="font-bold text-amber-600">${Number(p.precio || 0).toFixed(2)}</span>
+                              )}
+                            </td>
                             <td className="px-6 py-3 text-right font-bold text-black whitespace-nowrap">{stockTotal}</td>
                           </tr>
                         );
