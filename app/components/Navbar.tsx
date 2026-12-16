@@ -459,15 +459,10 @@ return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3 py-2 rounded-xl text-base font-medium transition-colors hover:bg-muted whitespace-nowrap text-body flex items-center gap-1 ${
-                      link.label === "Ofertas" ? "text-red-500 font-semibold" : ""
-                    }`}
-                    style={{ color: link.label === "Ofertas" ? "#ef4444" : "var(--navbarText)" }}
+                    className="px-3 py-2 rounded-xl text-base font-medium transition-colors hover:bg-muted whitespace-nowrap text-body"
+                    style={{ color: "var(--navbarText)" }}
                   >
                     {link.label}
-                    {link.label === "Ofertas" && (
-                      <span className="material-icons-round text-sm">local_offer</span>
-                    )}
                   </Link>
                 )
               ))}
@@ -1038,15 +1033,10 @@ return (
                   <a
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-muted ${
-                      link.label === "Ofertas" ? "text-red-500" : ""
-                    }`}
-                    style={{ color: link.label === "Ofertas" ? "#ef4444" : "var(--foreground)" }}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-muted"
+                    style={{ color: "var(--foreground)" }}
                   >
                     {link.label}
-                    {link.label === "Ofertas" && (
-                      <span className="material-icons-round text-sm">local_offer</span>
-                    )}
                   </a>
                 )
               ))}
