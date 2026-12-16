@@ -287,6 +287,7 @@ export const Navbar = () => {
   const links = [
     { href: "/", label: "Inicio" },
     { href: "/productos", label: "Ver Catalogo" },
+    { href: "/ofertas", label: "Ofertas" },
     { href: "/blogs", label: "Blogs" },
   ];
 
