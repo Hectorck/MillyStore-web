@@ -17,7 +17,7 @@ export const revalidate = 1800;
 // Cambiar cuando tengas el dominio
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://millystore.com.ec";
+  "https://www.millystore.com.ec";
 
 const SITE_NAME = "MILLY STORE";
 

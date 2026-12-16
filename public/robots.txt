@@ -4,4 +4,4 @@ Disallow: /product-detail
 Disallow: /blogs/
 
 # Permitir sitemap
-Sitemap: https://imwec.com/sitemap.xml
+Sitemap: https://www.millystore.com.ec/sitemap.xml

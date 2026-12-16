@@ -18,7 +18,7 @@ function getProxyImageUrl(url: string): string {
 
 function buildTransferenciaEmailText(orden: any, tipo: "cliente" | "dueño", siteName: string): string {
   const isCliente = tipo === "cliente";
-  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://www.millystore.com.ec";
 
   let text = `${siteName}\n`;
   text += `${isCliente ? "Confirmación de tu pedido" : "Nuevo pedido recibido"}\n\n`;
@@ -86,7 +86,7 @@ function buildTransferenciaEmailHTML(orden: any, tipo: "cliente" | "dueño"): st
   const isCliente = tipo === "cliente";
   const emailTo = isCliente ? orden.datosCliente?.email : process.env.OWNER_EMAIL || "dueño@millystore.com";
   const siteName = process.env.SITE_NAME || "MillyStore";
-  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://www.millystore.com.ec";
 
   return `
 <!DOCTYPE html>

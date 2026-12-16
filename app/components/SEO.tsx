@@ -12,7 +12,7 @@ interface SEOProps {
   structuredData?: object;
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://imwec.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.millystore.com.ec";
 const SITE_NAME = "MILLY STORE";
 
 export default function SEO({

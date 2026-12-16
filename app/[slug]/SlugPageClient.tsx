@@ -201,7 +201,7 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
       "@type": "Article",
       "headline": blog.title,
       "description": blogDescription,
-      "image": blogImage.startsWith("http") ? blogImage : `https://imwec.com${blogImage}`,
+      "image": blogImage.startsWith("http") ? blogImage : `https://www.millystore.com.ec${blogImage}`,
       "author": {
         "@type": "Organization",
         "name": "MILLY STORE"
@@ -211,14 +211,14 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
         "name": "MILLY STORE",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://imwec.com/logo.png"
+          "url": "https://www.millystore.com.ec/logo.png"
         }
       },
       "datePublished": blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString(),
       "dateModified": blog.updatedAt ? new Date(blog.updatedAt).toISOString() : new Date().toISOString(),
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": `https://imwec.com${blogUrl}`
+        "@id": `https://www.millystore.com.ec${blogUrl}`
       }
     };
 
@@ -262,7 +262,7 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
       "@type": "Product",
       "name": producto.nombre,
       "description": productDescription,
-      "image": productImage.startsWith("http") ? productImage : `https://imwec.com${productImage}`,
+      "image": productImage.startsWith("http") ? productImage : `https://www.millystore.com.ec${productImage}`,
       "sku": producto.sku || producto.id,
       "brand": {
         "@type": "Brand",
@@ -270,7 +270,7 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
       },
       "offers": {
         "@type": "Offer",
-        "url": `https://imwec.com${productUrl}`,
+        "url": `https://www.millystore.com.ec${productUrl}`,
         "priceCurrency": "USD",
         "price": producto.precio || 0,
         "availability": "https://schema.org/InStock",

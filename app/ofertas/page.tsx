@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: `https://imwec.com/ofertas`,
+      url: `https://www.millystore.com.ec/ofertas`,
       type: "website",
       siteName: "MILLY STORE",
       locale: "es_EC",
       images: [
         {
-          url: "https://imwec.com/og-image.jpg",
+          url: "https://www.millystore.com.ec/og-image.jpg",
           width: 1200,
           height: 630,
           alt: "MILLY STORE - Ofertas Especiales",
@@ -33,10 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://imwec.com/twitter-image.jpg"],
+      images: ["https://www.millystore.com.ec/twitter-image.jpg"],
     },
     alternates: {
-      canonical: `https://imwec.com/ofertas`,
+      canonical: `https://www.millystore.com.ec/ofertas`,
     },
   };
 }

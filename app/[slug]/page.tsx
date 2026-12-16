@@ -7,7 +7,7 @@ export const revalidate = 1800;
 
 // Metadata generation for SEO (server-side)
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://imwec.com";
+  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.millystore.com.ec";
   const { slug } = await params;
 
   try {

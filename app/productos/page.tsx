@@ -42,13 +42,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     openGraph: {
       title,
       description,
-      url: `https://imwec.com${url}`,
+      url: `https://www.millystore.com.ec${url}`,
       type: "website",
       siteName: "MILLY STORE",
       locale: "es_EC",
       images: [
         {
-          url: "https://imwec.com/og-image.jpg",
+          url: "https://www.millystore.com.ec/og-image.jpg",
           width: 1200,
           height: 630,
           alt: `MILLY STORE - ${categoryName}`,
@@ -59,10 +59,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       card: "summary_large_image",
       title,
       description,
-      images: ["https://imwec.com/twitter-image.jpg"],
+      images: ["https://www.millystore.com.ec/twitter-image.jpg"],
     },
     alternates: {
-      canonical: `https://imwec.com${url}`,
+      canonical: `https://www.millystore.com.ec${url}`,
     },
   };
 }

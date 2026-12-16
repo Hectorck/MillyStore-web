@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: "https://millystore.com.ec/blogs",
+      url: "https://www.millystore.com.ec/blogs",
       type: "website",
       siteName: "MILLY STORE",
       locale: "es_EC",
       images: [
         {
-          url: "https://millystore.com.ec/og-image.jpg",
+          url: "https://www.millystore.com.ec/og-image.jpg",
           width: 1200,
           height: 630,
           alt: "MILLY STORE Blog - Consejos de moda",
@@ -33,10 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://millystore.com.ec/twitter-image.jpg"],
+      images: ["https://www.millystore.com.ec/twitter-image.jpg"],
     },
     alternates: {
-      canonical: "https://millystore.com.ec/blogs",
+      canonical: "https://www.millystore.com.ec/blogs",
     },
   };
 }

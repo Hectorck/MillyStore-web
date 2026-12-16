@@ -10,7 +10,25 @@ try {
   console.log('Firebase Admin init (sitemap):', error);
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://imwec.com';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.millystore.com.ec';
+
+// Convierte timestamps de Firestore (Timestamp, {_seconds}, ms, Date, string) a Date válido
+function toLastModified(value: any): Date {
+  try {
+    if (!value) return new Date();
+    if (value instanceof Date) return value;
+    if (typeof value === 'number') return new Date(value);
+    if (typeof value === 'string') {
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? new Date() : d;
+    }
+    // Firestore Timestamp (admin SDK o client SDK)
+    if (typeof value.toDate === 'function') return value.toDate();
+    if (typeof value.toMillis === 'function') return new Date(value.toMillis());
+    if (typeof value._seconds === 'number') return new Date(value._seconds * 1000);
+  } catch {}
+  return new Date();
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: MetadataRoute.Sitemap = [
@@ -52,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!slug) return null;
         return {
           url: `${BASE_URL}/${slug}`,
-          lastModified: data.updatedAt || new Date(),
+          lastModified: toLastModified(data.updatedAt || data.fechaCreacion || data.createdAt),
           changeFrequency: 'weekly' as const,
           priority: 0.8,
         };
@@ -73,7 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!slug) return null;
         return {
           url: `${BASE_URL}/${slug}`,
-          lastModified: data.updatedAt || new Date(),
+          lastModified: toLastModified(data.updatedAt || data.fechaCreacion || data.createdAt || data.fecha),
           changeFrequency: 'weekly' as const,
           priority: 0.7,
         };
@@ -90,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // URL principal de la categoría
         urls.push({
           url: `${BASE_URL}/products-by-category?cat=${doc.id}`,
-          lastModified: categoria.updatedAt || new Date(),
+          lastModified: toLastModified(categoria.updatedAt || categoria.fechaActualizacion),
           changeFrequency: 'weekly' as const,
           priority: 0.7,
         });
@@ -99,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           categoria.subcategorias.forEach((sub: any) => {
             urls.push({
               url: `${BASE_URL}/products-by-category?cat=${doc.id}&subcat=${sub.nombre}`,
-              lastModified: categoria.updatedAt || new Date(),
+              lastModified: toLastModified(categoria.updatedAt || categoria.fechaActualizacion),
               changeFrequency: 'weekly' as const,
               priority: 0.6,
             });

@@ -83,7 +83,7 @@ function buildAprobacionEmailText(orden: any, tipo: "cliente" | "dueño", siteNa
 function buildAprobacionEmailHTML(orden: any, tipo: "cliente" | "dueño"): string {
   const isCliente = tipo === "cliente";
   const siteName = process.env.SITE_NAME || "MillyStore";
-  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://www.millystore.com.ec";
 
   return `
 <!DOCTYPE html>

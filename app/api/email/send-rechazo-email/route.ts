@@ -86,7 +86,7 @@ function buildRechazoEmailText(orden: any, tipo: "cliente" | "dueño", motivo: s
 function buildRechazoEmailHTML(orden: any, tipo: "cliente" | "dueño", motivo: string): string {
   const isCliente = tipo === "cliente";
   const siteName = process.env.SITE_NAME || "MillyStore";
-  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://imwec.com";
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "https://www.millystore.com.ec";
 
   return `
 <!DOCTYPE html>
