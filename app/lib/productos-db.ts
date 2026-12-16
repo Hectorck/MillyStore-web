@@ -15,6 +15,7 @@ import {
   limit
 } from "firebase/firestore";
 import { generateSlug } from "./slug-utils";
+import admin from "./firebase-admin";
 
 // Tipos
 export interface StockVariant {
@@ -239,6 +240,32 @@ export async function obtenerProductos(opts = {}) {
         producto.createdAt = data.fechaCreacion;
       } else {
         // Si no hay fecha, asignar 0 (aparecerá al final)
+        producto.createdAt = 0;
+      }
+    }
+
+    return producto;
+  });
+
+  return filtrarProductosConStock(productos, opts);
+}
+
+// Obtener todos los productos (Server Component - usa admin SDK)
+export async function obtenerProductosServer(opts = {}) {
+  const limitValue = opts.limit || 100;
+  const adminDb = admin.firestore();
+  const snapshot = await adminDb.collection(COLLECTION).limit(limitValue).get();
+  let productos = snapshot.docs.map(doc => {
+    const data = doc.data();
+    const producto = { id: doc.id, ...data };
+
+    // Normalizar createdAt
+    if (!producto.createdAt) {
+      if (data.fechaCreacion && data.fechaCreacion._seconds) {
+        producto.createdAt = data.fechaCreacion._seconds * 1000;
+      } else if (data.fechaCreacion && typeof data.fechaCreacion === 'number') {
+        producto.createdAt = data.fechaCreacion;
+      } else {
         producto.createdAt = 0;
       }
     }

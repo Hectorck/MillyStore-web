@@ -14,6 +14,7 @@ import {
   uploadBytes,
   getDownloadURL
 } from "firebase/storage";
+import admin from "./firebase-admin";
 
 // Estructura por defecto de la landing page
 export const DEFAULT_LANDING = {
@@ -150,6 +151,78 @@ const getLandingByVersion = async (version: "draft" | "published") => {
 
 // Landing publicada (uso público)
 export const getLandingPage = async () => getLandingByVersion("published");
+
+// Landing publicada para el servidor (usa admin SDK)
+export const getLandingPageServer = async () => {
+  try {
+    const adminDb = admin.firestore();
+    const landingRef = adminDb.collection("landingPage").doc("main");
+    const landingSnap = await landingRef.get();
+
+    let base: any | null = null;
+    if (landingSnap.exists) {
+      base = landingSnap.data();
+    } else {
+      return {
+        id: "main",
+        ...DEFAULT_LANDING,
+      };
+    }
+
+    // Hero published con fallback al legacy hero
+    let hero: any = base.heroPublished || base.hero || null;
+
+    if (
+      hero &&
+      hero.title === DEFAULT_LANDING.hero.title &&
+      hero.subtitle === DEFAULT_LANDING.hero.subtitle &&
+      hero.buttonText === DEFAULT_LANDING.hero.buttonText &&
+      hero.buttonLink === DEFAULT_LANDING.hero.buttonLink &&
+      !base.heroPublished
+    ) {
+      hero = null;
+    }
+
+    // Productos destacados published con fallback
+    const featuredProducts =
+      base.featuredProductsPublished ||
+      base.featuredProducts ||
+      [];
+
+    // Secciones desde subcolección + fallback al array legacy
+    let sections: any[] = [];
+    try {
+      const sectionsCol = landingRef.collection("sectionsPublished");
+      const snap = await sectionsCol.get();
+      if (!snap.empty) {
+        sections = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+    } catch (err) {
+      console.error("Error leyendo secciones de landing:", err);
+    }
+
+    if (!sections.length) {
+      sections = base.sections || DEFAULT_LANDING.sections || [];
+    }
+
+    return {
+      id: "main",
+      hero,
+      featuredProducts,
+      categories: base.categories ?? DEFAULT_LANDING.categories,
+      benefits: base.benefits ?? DEFAULT_LANDING.benefits,
+      testimonials: base.testimonials ?? DEFAULT_LANDING.testimonials,
+      brands: base.brands ?? DEFAULT_LANDING.brands,
+      sections,
+    };
+  } catch (error) {
+    console.error("Error obteniendo landing page (server):", error);
+    return {
+      id: "main",
+      ...DEFAULT_LANDING,
+    };
+  }
+};
 
 // Landing en borrador (uso editor admin)
 export const getLandingDraft = async () => getLandingByVersion("draft");
