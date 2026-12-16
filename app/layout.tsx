@@ -21,6 +21,9 @@ const SITE_URL =
 
 const SITE_NAME = "MILLY STORE";
 
+// Google Analytics 4 Measurement ID
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-WQ8GNSSWQG";
+
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -186,7 +189,7 @@ export default function RootLayout({
         {/* Google Analytics */}
         <script
           async
-          src="https://www.googletagmanager.com/gtag/js?id=G-P9GC2H2ZXP"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
         />
 
         <script
@@ -195,7 +198,7 @@ export default function RootLayout({
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'G-P9GC2H2ZXP');
+              gtag('config', '${GA_ID}', { send_page_view: false });
             `,
           }}
         />

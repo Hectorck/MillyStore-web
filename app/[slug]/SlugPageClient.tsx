@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, memo } from "react";
+import { useEffect, useState, useRef, memo } from "react";
 import { useParams } from "next/navigation";
 import { obtenerProductoPorSlug, obtenerProductosPorCategoria, obtenerProductosPorSubcategoria, obtenerProductosPorSubsubcategoria } from "../lib/productos-db";
 import { obtenerAtributos } from "../lib/atributos-db";
@@ -15,6 +15,7 @@ import SEO from "../components/SEO";
 import dynamic from "next/dynamic";
 import { getCartItemKey } from "../context/userLocalStorage";
 import { getCatalogPricing } from "../lib/pricing";
+import { trackViewItemGA } from "../lib/analytics-db";
 import { ProductReview } from "../lib/reviews-types";
 import { useUser } from "../context/UserContext";
 import { useToast } from "../context/ToastContext";
@@ -54,6 +55,15 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
   } = useUser();
 
   const { showToast } = useToast();
+
+  // GA4: track view_item once per product page view
+  const viewItemTrackedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contentType === "product" && producto?.id && viewItemTrackedRef.current !== producto.id) {
+      viewItemTrackedRef.current = producto.id;
+      trackViewItemGA(producto);
+    }
+  }, [contentType, producto]);
 
   useEffect(() => {
     async function loadContent() {

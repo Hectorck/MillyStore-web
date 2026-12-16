@@ -6,6 +6,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import ToastContainer from "./ToastContainer";
 import PromotionalPopUpWrapper from "./PromotionalPopUpWrapper";
+import GaPageView from "./GaPageView";
 import { useTrackPageView } from "../lib/useAnalytics";
 import { useEffect } from "react";
 import { themeManager } from "./themeManager";
@@ -24,10 +25,11 @@ export default function LayoutContentClient({ children }: { children: React.Reac
   
   // Si estamos en /login y showWelcomeGlobal, solo renderiza children (el modal)
   if (pathname === "/login" && showWelcomeGlobal) {
-    return <>{children}</>;
+    return <><GaPageView />{children}</>;
   }
   return (
     <UserProvider>
+      <GaPageView />
       <ToastContainer />
       <Navbar />
       {children}

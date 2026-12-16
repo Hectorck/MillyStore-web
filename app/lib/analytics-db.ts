@@ -51,6 +51,29 @@ export function trackAddToCartGA(product: any, quantity: number = 1): void {
 }
 
 /**
+ * Track view_item event in Google Analytics (GA4 recommended ecommerce event)
+ * Fires when a user lands on a specific product page.
+ * @param product - Product data with id, name, price, category, etc.
+ */
+export function trackViewItemGA(product: any): void {
+  const price = Number(product.precioUnitario || product.precio || product.finalPrice || product.precioPromocional || 0);
+  const item = {
+    item_id: product.id,
+    item_name: product.nombre,
+    price: price,
+    quantity: 1,
+    ...(product.categoria && { item_category: product.categoria }),
+    ...(product.slug && { item_variant: product.slug }),
+  };
+
+  sendGAEvent("view_item", {
+    currency: "USD",
+    value: price,
+    items: [item],
+  });
+}
+
+/**
  * Track purchase event in Google Analytics
  * @param metodoPago - Payment method: "whatsapp" or "transferencia"
  * @param carrito - Array of products in cart
