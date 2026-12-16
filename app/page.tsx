@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import BottomBarPublic from "./components/BottomBarPublic";
 import WhatsAppFloatingButton from "./components/WhatsAppFloatingButton";
 import { SectionRenderer } from "./landing/sectionRegistry";
-import { getLandingPageServer } from "./lib/landing-db";
-import { obtenerProductosServer } from "./lib/productos-db";
+import { getLandingPageServer } from "./lib/landing-db-server";
+import { obtenerProductosServer } from "./lib/productos-db-server";
 import type { LandingSection } from "./lib/landing-types";
 import HomeClient from "./HomeClient";
 
