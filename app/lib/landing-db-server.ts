@@ -1,5 +1,28 @@
 import admin from "./firebase-admin";
 
+// Normalizar objeto para serialización (quitar Timestamps de Firebase)
+function normalizeForSerialization(obj: any): any {
+  if (obj === null || obj === undefined) return obj;
+  if (typeof obj !== 'object') return obj;
+
+  if (Array.isArray(obj)) {
+    return obj.map(normalizeForSerialization);
+  }
+
+  // Convertir Timestamp de Firebase a milisegundos
+  if (obj._seconds !== undefined && obj._nanoseconds !== undefined) {
+    return obj._seconds * 1000 + Math.floor(obj._nanoseconds / 1000000);
+  }
+
+  const result: any = {};
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      result[key] = normalizeForSerialization(obj[key]);
+    }
+  }
+  return result;
+}
+
 // Estructura por defecto de la landing page
 const DEFAULT_LANDING = {
   hero: {
@@ -86,7 +109,7 @@ export const getLandingPageServer = async () => {
       sections = base.sections || DEFAULT_LANDING.sections || [];
     }
 
-    return {
+    const result = {
       id: "main",
       hero,
       featuredProducts,
@@ -96,6 +119,9 @@ export const getLandingPageServer = async () => {
       brands: base.brands ?? DEFAULT_LANDING.brands,
       sections,
     };
+
+    // Normalizar para serialización
+    return normalizeForSerialization(result);
   } catch (error) {
     console.error("Error obteniendo landing page (server):", error);
     return {

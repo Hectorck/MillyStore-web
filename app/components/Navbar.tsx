@@ -962,30 +962,17 @@ return (
 
                           {catalogSubmenu === "tipo" && (
                             <div className="ml-4 mt-1 space-y-1">
-                              <a
-                                href="/productos?cat=1792053390551"
-                                className="block px-3 py-2 text-sm rounded-md transition-colors hover:bg-muted"
-                                style={{ color: "var(--foreground)" }}
-                                onClick={() => setMobileOpen(false)}
-                              >
-                                Mujer
-                              </a>
-                              <a
-                                href="/productos?cat=1792053354691"
-                                className="block px-3 py-2 text-sm rounded-md transition-colors hover:bg-muted"
-                                style={{ color: "var(--foreground)" }}
-                                onClick={() => setMobileOpen(false)}
-                              >
-                                Hombre
-                              </a>
-                              <a
-                                href="/productos?cat=niños"
-                                className="block px-3 py-2 text-sm rounded-md transition-colors hover:bg-muted"
-                                style={{ color: "var(--foreground)" }}
-                                onClick={() => setMobileOpen(false)}
-                              >
-                                Niños
-                              </a>
+                              {categorias.map((cat) => (
+                                <a
+                                  key={cat.id}
+                                  href={`/productos?cat=${cat.id}`}
+                                  className="block px-3 py-2 text-sm rounded-md transition-colors hover:bg-muted"
+                                  style={{ color: "var(--foreground)" }}
+                                  onClick={() => setMobileOpen(false)}
+                                >
+                                  {cat.nombre}
+                                </a>
+                              ))}
                             </div>
                           )}
                         </div>

@@ -78,6 +78,29 @@ function filtrarProductosConStock(productos: Producto[], opts: { incluirSinStock
   return productos.filter(productoTieneStockDisponible);
 }
 
+// Normalizar objeto para serialización (quitar Timestamps de Firebase)
+function normalizeForSerialization(obj: any): any {
+  if (obj === null || obj === undefined) return obj;
+  if (typeof obj !== 'object') return obj;
+
+  if (Array.isArray(obj)) {
+    return obj.map(normalizeForSerialization);
+  }
+
+  // Convertir Timestamp de Firebase a milisegundos
+  if (obj._seconds !== undefined && obj._nanoseconds !== undefined) {
+    return obj._seconds * 1000 + Math.floor(obj._nanoseconds / 1000000);
+  }
+
+  const result: any = {};
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      result[key] = normalizeForSerialization(obj[key]);
+    }
+  }
+  return result;
+}
+
 // Obtener todos los productos (Server Component - usa admin SDK)
 export async function obtenerProductosServer(opts = {}) {
   const limitValue = opts.limit || 100;
@@ -98,7 +121,8 @@ export async function obtenerProductosServer(opts = {}) {
       }
     }
 
-    return producto;
+    // Normalizar todo el objeto para serialización
+    return normalizeForSerialization(producto);
   });
 
   return filtrarProductosConStock(productos, opts);
