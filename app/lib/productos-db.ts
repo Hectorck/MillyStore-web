@@ -375,9 +375,11 @@ export async function actualizarProducto(id: string, data: Partial<Producto>): P
       if (currentDoc.exists()) {
         const currentData = currentDoc.data();
         const currentNombre = currentData?.nombre || "";
+        const currentSlug = currentData?.slug || "";
         const newNombre = data.nombre || "";
 
-        if (newNombre !== currentNombre) {
+        // Regenerar slug si cambió el nombre O si el producto no tiene slug
+        if (newNombre !== currentNombre || !currentSlug) {
           // Generar nuevo slug base desde el nombre
           const baseSlug = generateSlug(newNombre);
 
