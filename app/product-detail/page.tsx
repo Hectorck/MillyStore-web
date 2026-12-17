@@ -17,8 +17,8 @@ export default function ProductDetailPage({ params }) {
       try {
         const producto = await obtenerProductoPorId(id);
         if (producto?.slug) {
-          // Redirección 301 (permanente) a la nueva URL con slug
-          router.replace(`/${producto.slug}`);
+          // Redirección a la nueva URL con slug
+          router.push(`/${producto.slug}`);
         }
       } catch (error) {
         console.error("Error redirecting product:", error);

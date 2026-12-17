@@ -511,7 +511,7 @@ export default function ProductDetailPage({ params }) {
               )}
             </div>
 
-            {/* Descripción debajo de Añadir al carrito */}
+            {/* Descripción */}
             <div className="mt-6">
               <h2 className="text-lg font-semibold mb-2 text-black dark:text-white">Descripción del producto</h2>
               {rawDescripcion.trim() ? (
@@ -543,29 +543,7 @@ export default function ProductDetailPage({ params }) {
               )}
             </div>
 
-            {/* Descripción */}
-            {descItems.length > 0 && (
-              <ul className="space-y-2">
-                <h1 className="text-black bg-text-white">Descripción:</h1>
-                {descItems.map((item, idx) => (
-                  <li key={idx} className="flex gap-2 text-sm text-black/80 dark:text-white/80 leading-relaxed">
-                    <span className="text-slate-300 dark:text-white/20 flex-shrink-0 mt-0.5">›</span>
-                    <span>
-                      {item.text}
-                      {item.sub.length > 0 && (
-                        <ul className="mt-1 space-y-0.5 ml-3">
-                          {item.sub.map((s, j) => (
-                            <li key={j} className="flex gap-1.5 text-slate-400 dark:text-white/35">
-                              <span className="flex-shrink-0">–</span>{s}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+
 
             {/* Banner login */}
             {!isLogged && (
