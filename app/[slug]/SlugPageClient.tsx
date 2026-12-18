@@ -292,6 +292,7 @@ export default function SlugPageClient({ initialProducto, initialBlog }: { initi
       ...(producto.stock && {
         "offers": {
           "@type": "AggregateOffer",
+          "priceCurrency": "USD",
           "lowPrice": producto.precio || 0,
           "highPrice": producto.precio || 0,
           "offerCount": producto.stock
